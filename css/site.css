@@ -62,7 +62,6 @@ b,strong{font-weight:600}
 :root{--paper:#f6f5f1;--ink:#272724;--line:#d8d6ce;--orange:#f79817;--radius:2px;--surface:#fff;--focus:#155e9e;--space:8px;--header-offset:108px}
 [hidden]{display:none!important}
 html{scroll-padding-top:var(--header-offset)}
-body{font-feature-settings:"tnum" 0}
 button,a,input,select,textarea{touch-action:manipulation}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .topbar{background:#292926;color:#fff;font-weight:400;letter-spacing:.04em;font-size:.72rem;padding:7px 10px}
