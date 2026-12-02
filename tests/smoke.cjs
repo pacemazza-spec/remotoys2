@@ -16,7 +16,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  const page=await browser.newPage({viewport:{width:1440,height:960}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))errors.push(r.status()+' '+r.url())});
  await page.addInitScript(()=>{window.open=(url)=>{window.__lastOrder=url;return null}});
- await page.goto(base);await page.locator('.v3-hero').waitFor();assert.equal(await page.locator('.campaign').count(),3);
+ await page.goto(base);await page.locator('.v3-hero').waitFor();assert.match(await page.locator('body').evaluate(e=>getComputedStyle(e).fontFamily),/Archivo/);assert.equal(await page.locator('.editorial-copy h1').evaluate(e=>getComputedStyle(e).fontWeight),'600');assert.equal(await page.locator('.editorial-actions .btn').evaluate(e=>getComputedStyle(e).fontWeight),'500');assert.equal(await page.locator('.campaign').count(),3);
  const retired=['SCY-16303','NO.628E'];
  for(const s of retired){assert.ok(!products.some(p=>p.sku===s));assert.ok(!fs.readFileSync('sitemap.xml','utf8').includes('/p-'+s+'.html'));assert.ok(!fs.readFileSync('index.html','utf8').includes('/p-'+s+'.html'));}
  await page.evaluate(()=>{localStorage.setItem('rt_cart_v1',JSON.stringify({'SCY-16303':2,'NO.628E':1}));localStorage.setItem('rt_compare_v1',JSON.stringify(['SCY-16303','NO.628E']))});

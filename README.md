@@ -46,3 +46,7 @@ Se verificó la versión autocontenida en Chromium: inicio, 36 productos, búsqu
 ## V3.2 — Catálogo activo
 
 34 SKU activos / 160 imágenes asociadas al catálogo activo. `SCY-16303` y `NO.628E` fueron retirados por falta de stock el 2026-12-02. Sus datos originales se conservan en `data/productos-retirados.json` y sus fotografías en `assets/productos/`; las fichas públicas antiguas muestran un aviso sin compra, y no forman parte del sitemap. `data/productos.xlsx` y `data/fuentes.json` se conservan como registros históricos originales; para el catálogo activo usar `data/productos.json`, `data/productos.js` y `data/productos.csv`. La demo anterior redirige a la tienda vigente para evitar compras con datos obsoletos. Restaurar un SKU exige regenerar los datos, fichas, sitemap y referencias de portada.
+
+## V3.4 — Tipografía Archivo
+
+Archivo es la familia principal de toda la tienda: pesos 400 para texto, 500 para navegación y producto, 600 para titulares y precios. Se carga desde Google Fonts con Arial/Helvetica como respaldo; el logo oficial se mantiene sin cambios. Las páginas activas y retiradas usan la versión 3.4 de los recursos para evitar caché anterior. La comparativa `tipografias.html` permanece independiente.
