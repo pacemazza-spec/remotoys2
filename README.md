@@ -32,3 +32,13 @@ Edita `data/productos.json` (precios CLP enteros, rutas relativas de imágenes, 
 
 ## Verificación
 Se verificó la versión autocontenida en Chromium: inicio, 36 productos, búsqueda por SKU, comparación, galería, carrito, modificación de cantidades, subtotal, formulario, URL de WhatsApp y ancho móvil. El pedido de prueba no fue enviado. El entorno bloqueó la navegación HTTP/file directa durante la prueba, por lo que la versión multipágina se revisó mediante los mismos recursos y validación de rutas, pero no se completó una prueba end-to-end alojada. Verifica en tu hosting antes de publicar.
+
+
+## Actualización V3 — experiencia de compra
+
+- El sitio publicado conserva 36 SKU, precios, fotografías y los datos originales. Las fichas SEO se generan en `p-SKU.html` con contenido estático, metadatos únicos y datos estructurados Product. `producto.html?sku=...` sigue funcionando.
+- Buscador global, filtros persistentes por URL, accesos por presupuesto e intención, galería ampliable, carrito lateral, CTA móvil y compra asistida por WhatsApp.
+- El `sitemap.xml` y canonical usan la dirección de GitHub Pages de pruebas. Cambiar ambas referencias al migrar al dominio comercial. No se publica disponibilidad ni garantías no confirmadas.
+- Se emiten eventos `add_to_cart`, `view_item`, `begin_checkout` y `whatsapp_order_request` a `window.dataLayer` y `remotoys:event`. No se conecta ningún servicio de medición ni se incluyen datos personales. Activar GA4/Meta solo con identificadores reales y consentimiento adecuado.
+- `Remotoys_Demo.html` sigue siendo la demo V1 de respaldo; la versión actual es la multipágina.
+- Si se cambian los precios o productos, regenerar las páginas estáticas de SKU y sitemap, además de sincronizar productos.js. No editar el catálogo sin revisar la fuente.
