@@ -366,35 +366,6 @@
     "observacion": ""
   },
   {
-    "sku": "NO.628E",
-    "nombre": "Camión todoterreno RC 6×6 de 46 cm",
-    "descripcion": "Todoterreno RC de 46 cm, con seis ruedas motrices, tres ejes y chasis de aleación.",
-    "destacado": "Tracción 6x6 y suspensión independiente.",
-    "precio": 44990,
-    "categoria": "Premium RC",
-    "caracteristicas": [
-      "TRACCIÓN: 6WD / seis ruedas motrices",
-      "MATERIAL SEÑALADO: Componentes de aleación",
-      "Medidas informadas: 43.5 x 22.5 x 22 cm"
-    ],
-    "incluye": [
-      "Vehículo RC 6×6",
-      "Control remoto",
-      "Batería recargable",
-      "Cable USB"
-    ],
-    "imagenes": [
-      "assets/productos/NO.628E-01.webp",
-      "assets/productos/NO.628E-02.webp",
-      "assets/productos/NO.628E-03.webp",
-      "assets/productos/NO.628E-04.webp"
-    ],
-    "fuente": "Remotoys 2026",
-    "paginas": "31–32",
-    "precio_bm": null,
-    "observacion": ""
-  },
-  {
     "sku": "NO.2093E",
     "nombre": "Rock crawler RC 1:16 con cámara y spray",
     "descripcion": "Rock crawler RC 1:16 con cámara frontal, soporte para teléfono y función spray.",
@@ -603,35 +574,6 @@
     "paginas": "45–46",
     "precio_bm": null,
     "observacion": ""
-  },
-  {
-    "sku": "SCY-16303",
-    "nombre": "Auto RC muscle 1:16 drift 35 km/h",
-    "descripcion": "Domina las pistas con este carro RC estilo muscle car escala 1:16, diseñado para drift y velocidad. Con tracción en las cuatro ruedas y suspensión independiente, alcanza hasta 35 km/h",
-    "destacado": "",
-    "precio": 89990,
-    "categoria": "Autos RC",
-    "caracteristicas": [
-      "Escala 1:16",
-      "Velocidad máxima: 35 km/h.",
-      "Tracción 4x4",
-      "Control remoto 2.4GHz con múltiples funciones"
-    ],
-    "incluye": [
-      "1 auto RC deportivo",
-      "1 control remoto 2.4GHz.",
-      "Juego de llantas extra",
-      "Batería recargable y cable USB.",
-      "Herramientas"
-    ],
-    "imagenes": [
-      "assets/productos/SCY-16303-01.webp",
-      "assets/productos/SCY-16303-02.webp"
-    ],
-    "fuente": "BM 2025",
-    "paginas": "3–4",
-    "precio_bm": 89990,
-    "observacion": "Precio de BM 2025; confirmar vigencia comercial."
   },
   {
     "sku": "SG116PRO",

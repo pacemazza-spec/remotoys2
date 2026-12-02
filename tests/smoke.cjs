@@ -8,7 +8,7 @@ const products=JSON.parse(fs.readFileSync('data/productos.json','utf8'));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.xml':'application/xml'};
 const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost');let file=path.join(root,decodeURIComponent(url.pathname.replace(/^\/remotoys2\//,''))||'index.html');if(!file.startsWith(root+path.sep))throw Error('outside root');if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res)}catch{res.writeHead(404);res.end('not found')}});
 (async()=>{let browser;try{
- assert.equal(products.length,36);assert.equal(new Set(products.map(p=>p.sku)).size,36);assert.equal(products.flatMap(p=>p.imagenes).length,166);
+ assert.equal(products.length,34);assert.equal(new Set(products.map(p=>p.sku)).size,34);assert.equal(products.flatMap(p=>p.imagenes).length,160);
  for(const p of products){assert.ok(fs.existsSync('p-'+encodeURIComponent(p.sku)+'.html'));for(const im of p.imagenes)assert.ok(fs.existsSync(im),im)}
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port+'/remotoys2/';
@@ -17,6 +17,13 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))errors.push(r.status()+' '+r.url())});
  await page.addInitScript(()=>{window.open=(url)=>{window.__lastOrder=url;return null}});
  await page.goto(base);await page.locator('.v3-hero').waitFor();assert.equal(await page.locator('.campaign').count(),3);
+ const retired=['SCY-16303','NO.628E'];
+ for(const s of retired){assert.ok(!products.some(p=>p.sku===s));assert.ok(!fs.readFileSync('sitemap.xml','utf8').includes('/p-'+s+'.html'));assert.ok(!fs.readFileSync('index.html','utf8').includes('/p-'+s+'.html'));}
+ await page.evaluate(()=>{localStorage.setItem('rt_cart_v1',JSON.stringify({'SCY-16303':2,'NO.628E':1}));localStorage.setItem('rt_compare_v1',JSON.stringify(['SCY-16303','NO.628E']))});
+ await page.goto(base+'catalogo.html');await page.locator('#results .product').first().waitFor();assert.equal(await page.locator('#results .product').count(),34);assert.equal(await page.locator('#cart-count').innerText(),'0');assert.equal(await page.locator('#comp-count').innerText(),'0');
+ for(const s of retired){await page.goto(base+'catalogo.html?q='+encodeURIComponent(s));await page.locator('#empty-reset').waitFor();assert.equal(await page.locator('#results .product').count(),0);await page.goto(base+'p-'+s+'.html');await page.getByRole('heading',{name:'Producto no disponible'}).waitFor();assert.equal(await page.locator('[data-add]').count(),0);}
+ await page.goto(base);await page.locator('.v3-hero').waitFor();
+
  await page.locator('.budget-options a').first().click();await page.locator('#results .product').first().waitFor();
  assert.equal(await page.locator('#max').inputValue(),'20000');
  assert.equal(await page.locator('#results .product').count(),products.filter(p=>p.precio<=20000).length);
@@ -33,5 +40,5 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
  mobile.on('pageerror',e=>errors.push(e.message));await mobile.goto(base+'p-BC1043.html');await mobile.locator('.mobile-buy').waitFor({state:'visible'});assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2));
  await mobile.locator('.mobile-buy [data-add]').click();await mobile.locator('#cart-drawer[open]').waitFor();assert.ok(await mobile.locator('#cart-drawer').isVisible());
- assert.deepEqual(errors,[]);console.log('PASS: 36 product pages, 166 photos, search, budget, gallery, drawer, checkout WhatsApp (intercepted), mobile.');
+ assert.deepEqual(errors,[]);console.log('PASS: 34 active product pages, 160 active photos, retired SKU checks, search, budget, gallery, drawer, checkout WhatsApp (intercepted), mobile.');
  }catch(error){console.error(error);process.exitCode=1}finally{if(browser)await browser.close();server.close()}})();

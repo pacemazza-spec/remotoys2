@@ -42,3 +42,7 @@ Se verificó la versión autocontenida en Chromium: inicio, 36 productos, búsqu
 - Se emiten eventos `add_to_cart`, `view_item`, `begin_checkout` y `whatsapp_order_request` a `window.dataLayer` y `remotoys:event`. No se conecta ningún servicio de medición ni se incluyen datos personales. Activar GA4/Meta solo con identificadores reales y consentimiento adecuado.
 - `Remotoys_Demo.html` sigue siendo la demo V1 de respaldo; la versión actual es la multipágina.
 - Si se cambian los precios o productos, regenerar las páginas estáticas de SKU y sitemap, además de sincronizar productos.js. No editar el catálogo sin revisar la fuente.
+
+## V3.2 — Catálogo activo
+
+34 SKU activos / 160 imágenes asociadas al catálogo activo. `SCY-16303` y `NO.628E` fueron retirados por falta de stock el 2026-12-02. Sus datos originales se conservan en `data/productos-retirados.json` y sus fotografías en `assets/productos/`; las fichas públicas antiguas muestran un aviso sin compra, y no forman parte del sitemap. `data/productos.xlsx` y `data/fuentes.json` se conservan como registros históricos originales; para el catálogo activo usar `data/productos.json`, `data/productos.js` y `data/productos.csv`. La demo anterior redirige a la tienda vigente para evitar compras con datos obsoletos. Restaurar un SKU exige regenerar los datos, fichas, sitemap y referencias de portada.
