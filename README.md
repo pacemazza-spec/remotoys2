@@ -50,3 +50,7 @@ Se verificó la versión autocontenida en Chromium: inicio, 36 productos, búsqu
 ## V3.4 — Tipografía Archivo
 
 Archivo es la familia principal de toda la tienda: pesos 400 para texto, 500 para navegación y producto, 600 para titulares y precios. Se carga desde Google Fonts con Arial/Helvetica como respaldo; el logo oficial se mantiene sin cambios. Las páginas activas y retiradas usan la versión 3.4 de los recursos para evitar caché anterior. La comparativa `tipografias.html` permanece independiente.
+
+## V4.2 — Integridad y SEO
+
+Ejecutar `node scripts/sync-catalog.cjs` tras cambios aprobados a `data/productos.json`; `--check` comprueba los derivados. Las fichas y las siete categorías se generan desde el catálogo activo. Eliminar la restauración histórica evita sobrescribir el catálogo vigente. Las fuentes y XLSX originales son históricos. CSP meta limitada; sin backend, stock vivo ni pagos. Ver `docs/AUDITORIA-V4.2.md`.

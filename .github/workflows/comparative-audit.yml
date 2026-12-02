@@ -1,0 +1,45 @@
+name: Storefront comparative audit
+on:
+  push:
+    branches: ['enhancement/audit-v4-2']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable catalog and generated pages
+        run: |
+          node --check js/site.js
+          node scripts/sync-catalog.cjs --check
+          git diff --exit-code c6cc9b7e345fcb8b2e445012c7c9e49a8b180d5d -- data/productos.json data/productos-retirados.json assets
+      - name: Checkout baseline
+        run: git worktree add --detach "$RUNNER_TEMP/remotoys-before" c6cc9b7e345fcb8b2e445012c7c9e49a8b180d5d
+      - name: Install QA-only dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright axe-core
+          npx playwright install --with-deps chromium
+      - name: Functional regression (baseline)
+        working-directory: ${{ runner.temp }}/remotoys-before
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node tests/smoke.cjs
+      - name: Functional regression (candidate)
+        run: node tests/smoke.cjs
+      - name: Visual, performance and accessibility audit
+        run: node tests/audit.cjs "$RUNNER_TEMP/remotoys-before"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remotoys-audit-comparison
+          path: audit-results/
+          if-no-files-found: warn
+          retention-days: 14
