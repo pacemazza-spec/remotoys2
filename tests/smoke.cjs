@@ -33,7 +33,7 @@ assert.match(await page.locator('body').evaluate(e=>getComputedStyle(e).fontFami
  await page.locator('.budget-options a').first().click();await page.locator('#results .product').first().waitFor();
  assert.equal(await page.locator('#max').inputValue(),'20000');
  assert.equal(await page.locator('#results .product').count(),products.filter(p=>p.precio<=20000).length);
- await page.locator('#global-q').fill('BC1043');await page.locator('#global-search button').click();await page.locator('#results .product').first().waitFor();assert.equal(await page.locator('#results .product').count(),1);
+ await page.locator('#global-q').fill('BC1043');await page.locator('#global-search button[type="submit"]').click();await page.locator('#results .product').first().waitFor();assert.equal(await page.locator('#results .product').count(),1);
  await page.locator('#results .product-pic').click();await page.locator('.detail-copy h1').waitFor();assert.ok(page.url().endsWith('/p-BC1043.html'));
  await page.locator('[data-zoom]').click();assert.equal(await page.locator('#photo-dialog').evaluate(x=>x.open),true);await page.locator('[data-photo-step="1"]').click();assert.match(await page.locator('#zoom-count').innerText(),/^2 \//);await page.keyboard.press('Escape');
  await page.locator('#detail-qty').fill('2');await page.locator('.detail-copy .actions [data-add]').click();await page.locator('#cart-drawer[open]').waitFor();assert.match(await page.locator('#drawer-summary').innerText(),/65[.,]980/);
