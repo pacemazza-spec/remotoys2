@@ -12,3 +12,6 @@ js/site.js, css/site.css, ocho páginas principales, tests/smoke.cjs y este docu
 
 ## Validación y límites
 Sintaxis JS comprobada; pruebas Playwright ampliadas y pendientes de ejecución en Actions al momento del commit. No se envían pedidos reales. No hay medición Lighthouse ni verificación física Safari/Android. GitHub Pages es entorno de prueba, no hosting comercial definitivo.
+
+## V4.0.1 — Corrección de regresión
+Run 46978141026: el campo de tipo search consumía Escape y el command dialog permanecía abierto, interceptando el clic de vista rápida. Se gestiona Escape explícitamente en fase de captura, sin interferir cuando no hay diálogo abierto, y se conserva el bloqueo de scroll si otro diálogo está abierto. La prueba exige cierre real antes de seguir, usa el botón submit inequívoco (existe ahora un botón de shortcut) y prueba restauración del carrito. Se mantiene el catálogo intacto. Nueva ejecución pendiente de confirmación.
