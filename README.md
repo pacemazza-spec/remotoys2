@@ -1,0 +1,34 @@
+# REMOTOYS — Ecommerce V1
+
+## Probar
+1. Descomprime el ZIP completo.
+2. Abre `Remotoys_Demo.html` en Chrome, Firefox, Safari o Edge. Esta versión contiene todas las imágenes, los datos y los estilos en un solo archivo. Permite probar las ocho vistas sin servidor.
+3. Para probar la versión multipágina (la destinada a hosting), abre una terminal en la carpeta del proyecto y ejecuta `python3 -m http.server 8000`; visita `http://localhost:8000/`. También puedes abrir index.html directamente, pero la persistencia de localStorage bajo file:// depende del navegador.
+4. Agrega productos, modifica cantidades, revisa el checkout y pulsa Enviar pedido por WhatsApp. WhatsApp abrirá un mensaje preparado; el cliente debe confirmar el envío. No se efectúa un cobro ni se registra una orden en el servidor.
+
+## Publicar
+Sube `index.html`, los otros siete HTML, `assets/`, `css/`, `js/` y `data/productos.js` al directorio público de un hosting estático HTTPS. No es necesario subir el Excel, CSV, JSON, demo ni los documentos de control interno. Usa el `index.html` como entrada. Se recomienda validar previamente precios, disponibilidad, derechos de uso de las fotografías, despacho, garantías, políticas de compra, privacidad y la información legal de la empresa. No se incluye dominio, hosting, analítica, pasarela de pago, inventario ni backend. El SEO es básico: títulos, descripción, navegación; para indexación avanzada conviene generar páginas estáticas por SKU y sitemap con el dominio definitivo.
+
+## Estructura
+- `index.html`: inicio, banners compuestos con fotografías reales, categorías y selección de productos.
+- `catalogo.html`: filtros por categoría/precio, buscador, orden.
+- `producto.html?sku=...`: ficha por SKU con galería, características y contenido de caja.
+- `comparador.html`: compara hasta tres modelos.
+- `carrito.html`: productos y cantidades.
+- `checkout.html`: formulario, resumen, mensaje al +56 9 6657 3795.
+- `nosotros.html`, `contacto.html`: marca y atención al cliente.
+- `assets/productos/`: imágenes WebP extraídas de los PDF, nombradas por SKU.
+- `assets/logo.png`, `assets/logo-dark.png`: versiones extraídas del manual gráfico oficial.
+- `css/site.css`: variables de color y componentes responsive. Helvetica/Arial como tipografía web de sistema; no se redistribuyen fuentes.
+- `js/site.js`: lógica de tienda, sin dependencias externas.
+- `data/productos.json`, `data/productos.js`, `data/productos.csv`, `data/productos.xlsx`: inventario de catálogo. El JSON es la fuente editable de la web; productos.js es la copia que consume el navegador. Los otros formatos son exportaciones y no actualizan la web automáticamente.
+- `data/fuentes.json`: 37 registros originales y páginas.
+
+## Actualización de catálogo
+Edita `data/productos.json` (precios CLP enteros, rutas relativas de imágenes, SKU únicos). Ejecuta `python3 sincronizar.py` para regenerar productos.js y el CSV. El Excel es una exportación editable independiente; debe mantenerse alineado si modificas precios. La demo autocontenida es una instantánea, se regenera con el mismo script. Si cambias el WhatsApp, modifica la constante WA y los textos de contacto en js/site.js, y vuelve a generar la demo.
+
+## Criterios
+36 SKU únicos / 37 registros fuente / 166 imágenes asociadas / 7 categorías. Se priorizó Remotoys 2026 por SKU exacto: BC1043 $32.990 frente a BM 2025 $34.990. Los 16 SKU exclusivos de BM conservan su precio de 2025, pendiente de validación. NO.2093 y NO.2093E se mantienen separados por sus diferentes SKU. Las especificaciones se basan en lo informado por cada catálogo, no en pruebas físicas. No se afirma stock. Las fotografías incluyen algunas composiciones técnicas y distintas variantes de color, no representan necesariamente inventario disponible. Las categorías complementarias fueron definidas para la navegación. El diseño web deriva del manual y del catálogo; los textos comerciales son nuevos.
+
+## Verificación
+Se verificó la versión autocontenida en Chromium: inicio, 36 productos, búsqueda por SKU, comparación, galería, carrito, modificación de cantidades, subtotal, formulario, URL de WhatsApp y ancho móvil. El pedido de prueba no fue enviado. El entorno bloqueó la navegación HTTP/file directa durante la prueba, por lo que la versión multipágina se revisó mediante los mismos recursos y validación de rutas, pero no se completó una prueba end-to-end alojada. Verifica en tu hosting antes de publicar.
