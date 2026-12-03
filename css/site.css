@@ -289,3 +289,91 @@ html{scroll-behavior:auto}
 
 /* V5.4: compact availability, without additional cards. */
 .stock-status{display:block;font-size:.78rem;font-weight:600;color:#346044;line-height:1.3;margin:.25rem 0 .5rem}.stock-status.sold-out{color:#895342}.detail-copy .stock-status{font-size:.9rem;margin:0 0 12px}button:disabled{cursor:not-allowed;opacity:.55}
+
+
+/* V6 — Remotoys retail direction. Real photographs, shared edges, fewer surfaces. */
+:root{--rt-paper:#faf9f6;--rt-rule:#d9d7d1;--rt-ink:#242424}
+body{background:var(--rt-paper);color:var(--rt-ink)}
+.header{box-shadow:none;border-bottom:1px solid var(--rt-rule)}
+.topbar{font-size:.72rem;letter-spacing:.025em}
+.hero.campaign-hero:has(.catalog-photo){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);border-radius:3px;margin-top:18px;background:#171716}
+.campaign-hero .editorial-copy{padding:clamp(24px,4.3vw,68px);gap:20px}
+.campaign-hero .editorial-copy h1{font-size:clamp(2.55rem,4.6vw,5rem);font-weight:700;font-style:italic;line-height:.99;letter-spacing:-.05em}
+.campaign-hero .editorial-copy p{max-width:36ch;line-height:1.55;font-size:1rem}
+.campaign-hero .editorial-actions .btn,.campaign-hero .editorial-secondary{border-radius:5px;min-height:48px}
+.campaign-hero .catalog-photo{background:#171716}
+.campaign-hero .catalog-photo .campaign-credit{border-radius:0;font-weight:500}
+.store-facts{padding:17px 0;border-color:var(--rt-rule);font-size:.82rem}
+.collection-index{margin:clamp(34px,5vw,68px) 0}
+.collection-heading h2,.section-title h2{font-weight:600;letter-spacing:-.035em}
+.collection-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;background:transparent;border-top:1px solid var(--rt-rule);border-bottom:1px solid var(--rt-rule);gap:0}
+.collection-gallery .collection-entry{grid-row:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-width:0;min-height:0;padding:18px 22px 16px;border:0;background:transparent;gap:18px}
+.collection-gallery .collection-entry+.collection-entry{border-left:1px solid var(--rt-rule)}
+.collection-gallery .collection-copy{order:2;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+.collection-gallery .collection-meta{grid-column:1/-1;margin:0 0 5px;font-size:.75rem}
+.collection-gallery .collection-copy h3{font-size:clamp(1.3rem,2.35vw,2.1rem);line-height:1.1;letter-spacing:-.04em;font-weight:600;margin:0}
+.collection-gallery .collection-copy .collection-arrow{margin:0;font-size:1.25rem}
+.collection-gallery .collection-media{order:1;display:flex;justify-content:center;align-items:center;padding:0;height:clamp(180px,22vw,310px);min-height:0;overflow:hidden;background:#fff}
+.collection-gallery .collection-media img{width:auto;height:auto;max-width:94%;max-height:94%;object-fit:contain;mix-blend-mode:normal;transition:transform .2s ease}
+.collection-gallery .collection-entry:hover .collection-media img{transform:scale(1.025)}
+.collection-more{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));border-color:var(--rt-rule)}
+.collection-more a{font-size:.86rem}
+.product{border-radius:3px;border:1px solid var(--rt-rule);background:#fff;box-shadow:none;min-width:0}
+.product:hover{box-shadow:none;border-color:#99958b}
+.product .product-pic{background:#fff;border-bottom:1px solid #eeece7}
+.product .product-pic img{mix-blend-mode:normal;padding:clamp(12px,1.6vw,24px)}
+.product-info{padding:14px;gap:7px}
+.product-info .tag{color:#625f58;font-size:.68rem;letter-spacing:.025em;line-height:1.4}
+.product-info h3{font-size:1.05rem;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+.product .feature-chips{min-height:0;gap:0 9px}
+.product .feature-chips span{border:0;border-radius:0;background:transparent;color:#625f58;padding:0;font-weight:400;font-size:.72rem}
+.product .feature-chips span+span:before{content:"·";margin-right:8px}
+.product .price{color:var(--rt-ink);font-size:clamp(1.25rem,2.2vw,1.62rem);font-weight:700;margin-top:3px}
+.product .stock-status{margin:0 0 4px;font-size:.74rem}
+.product-actions .btn{border-radius:6px;min-height:44px;font-weight:600}
+.product-actions .compare-btn{border-radius:6px;background:transparent}
+.product-links{border-top:1px solid #ebe9e4;gap:9px;padding-top:4px}
+.product-links .product-more,.product-links .quick-link{border:0;background:none;min-height:44px;padding:0;font-size:.78rem;font-weight:500}
+.promo.editorial-feature{border-radius:3px;border:1px solid var(--rt-rule);box-shadow:none}
+.editorial-feature .feature-copy{padding:clamp(25px,4.5vw,64px)}
+.editorial-feature .feature-copy h2{font-weight:600;letter-spacing:-.04em}
+.budget-strip{background:transparent;border:0;border-block:1px solid var(--rt-rule);border-radius:0;padding:25px 0;gap:20px;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr)}
+.budget-strip h2{font-size:clamp(1.3rem,2.4vw,2rem);font-weight:600}
+.budget-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.budget-options a{min-height:44px;background:transparent;border:0;border-left:1px solid var(--rt-rule);border-radius:0;padding:8px 10px;font-size:.81rem;line-height:1.4}
+.budget-options a:hover{text-decoration:underline;text-underline-offset:4px}
+.detail{gap:clamp(24px,4.5vw,64px)}
+.detail .gallery-main{background:#fff;border-radius:3px;border:1px solid var(--rt-rule);box-shadow:none}
+.detail-copy h1{font-weight:650;font-size:clamp(1.8rem,3.1vw,3.2rem);line-height:1.12;letter-spacing:-.035em}
+.detail-copy .rule{height:1px;background:var(--rt-rule);width:100%;margin:15px 0}
+.detail-copy .price{font-size:clamp(1.8rem,3vw,2.6rem);font-weight:700;letter-spacing:-.045em}
+.detail-copy .direct-buy{background:transparent;color:#343434;border:1px solid var(--rt-rule)}
+.detail-copy .direct-buy:hover{background:#eae8e1}
+.purchase-note{padding:17px 0;border-block:1px solid var(--rt-rule);margin-top:20px;font-size:.85rem;line-height:1.55}
+.purchase-note strong{font-weight:600;display:block;margin-bottom:5px}
+.purchase-note p{margin:0;color:#625f58}
+.specs .panel{box-shadow:none;border-radius:3px}
+#checkout-form a[href="privacidad.html"]{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1024px){.collection-gallery .collection-entry{padding:15px 13px}.collection-gallery .collection-media{height:clamp(155px,23vw,240px)}.budget-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+.hero.campaign-hero:has(.catalog-photo){grid-template-columns:minmax(0,1fr);margin-top:10px}
+.campaign-hero .editorial-copy{padding:23px 20px 26px;gap:14px}
+.campaign-hero .editorial-copy h1{font-size:clamp(2rem,8.5vw,3.15rem)}
+.campaign-hero .editorial-copy p{font-size:.9rem}
+.collection-gallery{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+.collection-gallery .collection-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto;gap:15px;padding:14px 0;min-height:0;align-items:center}
+.collection-gallery .collection-entry+.collection-entry{border-left:0;border-top:1px solid var(--rt-rule)}
+.collection-gallery .collection-copy{order:1}.collection-gallery .collection-media{order:2;height:140px}
+.collection-gallery .collection-copy h3{font-size:clamp(1.3rem,5.7vw,1.8rem)}
+.collection-more{grid-template-columns:repeat(2,minmax(0,1fr))}
+.budget-strip{grid-template-columns:minmax(0,1fr);padding:20px 0;gap:10px}
+.budget-options a{font-size:.82rem;border-left:0;border-bottom:1px solid var(--rt-rule);padding-left:0}
+.product-info{padding:10px;gap:6px}.product-info h3{font-size:.93rem}.product-info .tag{font-size:.64rem}
+.product .price{font-size:1.25rem}.product .feature-chips{gap:0 5px}.product .feature-chips span{font-size:.65rem}
+.product .feature-chips span+span:before{margin-right:4px}.product-links{gap:6px}
+.product-links .product-more,.product-links .quick-link{font-size:.7rem}
+.detail-copy h1{font-size:clamp(1.7rem,6vw,2.5rem)}
+}
+@media(prefers-reduced-motion:reduce){.collection-gallery .collection-entry:hover .collection-media img{transform:none}}
+
+.privacy-document{max-width:820px;margin:0 auto 50px;padding:clamp(20px,4vw,44px);line-height:1.7;border-radius:3px;box-shadow:none}.privacy-document h2{font-size:1.25rem;margin:26px 0 9px}.privacy-document h2:first-child{margin-top:0}.privacy-document p+p{margin-top:15px}.privacy-document a{text-decoration:underline;text-underline-offset:3px}
