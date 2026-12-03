@@ -9,7 +9,7 @@ do $$ begin
  delete from public.rt_categories where id=1; if found then raise exception 'aal1 delete allowed'; end if;
 end $$;
 select set_config('request.jwt.claims','{"aal":"aal2"}',true);
-do $ declare cid bigint; old_version timestamptz; begin
+do $$ declare cid bigint; old_version timestamptz; begin
  insert into public.rt_categories(name) values('Accesorios RC') returning id,updated_at into cid,old_version;
  begin insert into public.rt_categories(name) values('Accésorios-RC');raise exception 'slug collision accepted';exception when unique_violation then null;end;
  update public.rt_categories set name='Repuestos RC' where id=cid;
@@ -18,11 +18,11 @@ do $ declare cid bigint; old_version timestamptz; begin
  delete from public.rt_categories where id=cid;
  if exists(select 1 from public.rt_categories where id=cid) then raise exception 'category not deleted';end if;
  if (select count(*) from public.rt_audit_log where entity='rt_categories' and entity_id=cid::text)<>3 then raise exception 'audit missing';end if;
-end $;
+end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
-do $ begin
+do $$ begin
  begin insert into public.rt_categories(name) values('No autorizado');raise exception 'nonmember allowed';exception when insufficient_privilege then null;end;
  update public.rt_categories set name='No autorizado' where id=1;if found then raise exception 'nonmember update allowed';end if;
  delete from public.rt_categories where id=1;if found then raise exception 'nonmember delete allowed';end if;
-end $;
+end $$;
 rollback;
