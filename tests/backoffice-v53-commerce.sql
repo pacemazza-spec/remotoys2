@@ -1,0 +1,42 @@
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"aal":"aal1"}',true);
+do $test$ begin
+ begin perform public.rt_commerce_summary();raise exception 'aal1 dashboard';exception when insufficient_privilege then null;end;
+ begin insert into public.rt_customers(name) values('Not allowed');raise exception 'aal1 customer';exception when insufficient_privilege then null;end;
+end $test$;
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
+do $test$ declare cid uuid; oid uuid; oid2 uuid; old_price integer; v timestamptz; s jsonb;begin
+ insert into public.rt_customers(name,email,phone) values('Cliente prueba','test@example.invalid','+56900000000') returning id into cid;
+ if exists(select 1 from public.rt_audit_log where entity='rt_customers' and after_data::text like '%test@example.invalid%') then raise exception 'PII audit';end if;
+ select price_clp into old_price from public.rt_products where sku='BC1043';
+ insert into public.rt_inventory(sku,on_hand) values('BC1043',5);
+ oid=public.rt_create_manual_order(cid,'[{"sku":"BC1043","quantity":2},{"sku":"QH207-1D","quantity":1}]','manual',null,null,null);
+ if (select unit_price_clp from public.rt_order_items where order_id=oid and sku='BC1043')<>old_price then raise exception 'price snapshot';end if;
+ select updated_at into v from public.rt_orders where id=oid;
+ perform public.rt_set_manual_shipping(oid,v,0);
+ begin perform public.rt_transition_manual_order(oid,'pending_confirmation','confirmed');raise exception 'unknown stock accepted';exception when raise_exception then if sqlerrm<>'unknown stock' then raise;end if;end;
+ if (select reserved from public.rt_inventory where sku='BC1043')<>0 then raise exception 'partial reservation';end if;
+ insert into public.rt_inventory(sku,on_hand) values('QH207-1D',3);
+ perform public.rt_transition_manual_order(oid,'pending_confirmation','confirmed');
+ if (select reserved from public.rt_inventory where sku='BC1043')<>2 then raise exception 'reservation failed';end if;
+ begin perform public.rt_transition_manual_order(oid,'pending_confirmation','confirmed');raise exception 'duplicate transition accepted';exception when raise_exception then if sqlerrm<>'stale order' then raise;end if;end;
+ perform public.rt_transition_manual_order(oid,'confirmed','cancelled');
+ if (select reserved from public.rt_inventory where sku='BC1043')<>0 then raise exception 'cancel release failed';end if;
+ oid2=public.rt_create_manual_order(cid,'[{"sku":"BC1043","quantity":3}]','whatsapp',null,null,0);
+ perform public.rt_transition_manual_order(oid2,'pending_confirmation','confirmed');
+ begin update public.rt_inventory set reserved=0 where sku='BC1043';raise exception 'direct reserve allowed';exception when insufficient_privilege then null;end;
+ perform public.rt_transition_manual_order(oid2,'confirmed','fulfilled');
+ if (select on_hand from public.rt_inventory where sku='BC1043')<>2 or (select reserved from public.rt_inventory where sku='BC1043')<>0 then raise exception 'fulfillment failed';end if;
+ if not exists(select 1 from public.rt_inventory_movements where sku='BC1043' and reason='Salida por pedido' and quantity_delta=-3) then raise exception 'movement missing';end if;
+ s=public.rt_commerce_summary();
+ if (s->>'fulfilled')::int<>1 or (s->>'cancelled')::int<>1 or (s->>'fulfilled_clp')::bigint<>old_price::bigint*3 then raise exception 'dashboard mismatch';end if;
+ begin insert into public.rt_orders(customer_id,channel) values(cid,'manual');raise exception 'direct order write';exception when insufficient_privilege then null;end;
+end $test$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $test$ begin
+ if exists(select 1 from public.rt_customers) or exists(select 1 from public.rt_orders) or exists(select 1 from public.rt_order_items) then raise exception 'nonmember read';end if;
+ begin perform public.rt_commerce_summary();raise exception 'nonmember dashboard';exception when insufficient_privilege then null;end;
+end $test$;
+rollback;
