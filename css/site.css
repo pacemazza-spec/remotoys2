@@ -188,3 +188,7 @@ body{background:#f5f4f0}
 }
 @media(max-width:360px){.campaign-hero .editorial-actions{flex-direction:column}.campaign-hero .editorial-actions a{width:100%}.product-info{padding:8px}.product-links{flex-direction:column;align-items:flex-start}.category-directory .category-info{padding-right:6px}}
 @media(prefers-reduced-motion:reduce){.product,.campaign,.category,.btn,.feature-photo img{translate:none!important}}
+
+/* V4.4.1 — keep drawer controls stationary even during fallback animation. */
+@keyframes drawer-in-stable{from{opacity:.92}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){.drawer[open]{animation:drawer-in-stable .18s ease-out both}.drawer-row,.drawer-qty button{transition-property:background-color,border-color,color;transform:none}.drawer-qty button:active{scale:1}}

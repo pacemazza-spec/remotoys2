@@ -1,4 +1,4 @@
-// Remotoys V4.4. Animation is progressive enhancement: no commerce state is written here.
+// Remotoys V4.4.1. Animation is progressive enhancement: no commerce state is written here.
 import { animate, stagger } from '../vendor/anime/anime.esm.min.js';
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
@@ -27,6 +27,8 @@ function capture(container){
 }
 function catalog(container,before){
  if(!container||!allowed())return;
+ // Drawer controls must remain at fixed hit targets throughout opening and quantity updates.
+ if(container.id==='drawer-items'){for(const el of [...active.keys()])if(!el.isConnected||container.contains(el))stop(el);return}
  // Cancel detached animations so frequent search edits never accumulate.
  for(const el of active.keys())if(!el.isConnected)stop(el);
  const els=[...container.querySelectorAll('.product,.drawer-row')].filter(visible).slice(0,12);
@@ -66,11 +68,11 @@ function photo(el){
 }
 function dialog(el){
  if(!el?.open||!allowed())return;
- if(el.id==='cart-drawer')run(el,{translateX:[mobile()?18:38,0],opacity:[0.92,1]},config.dialog);
+ if(el.id==='cart-drawer')run(el,{opacity:[0.92,1]},180);
  else run(el,{translateY:[8,0],opacity:[0.88,1]},240);
 }
 function count(el){if(el)run(el,{scale:[1.13,1]},config.micro)}
-function total(el){if(el)run(el,{opacity:[0.68,1],translateY:[3,0]},config.micro)}
+function total(el){if(el)run(el,{opacity:[0.68,1]},config.micro)}
 export function start(){
  const sync=()=>{root.dataset.motionEngine=media.matches?'reduced':'animejs';if(media.matches){observer?.disconnect();for(const el of [...active.keys()])stop(el)}};
  sync();media.addEventListener('change',sync);
