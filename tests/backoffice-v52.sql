@@ -1,0 +1,23 @@
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"aal":"aal1"}',true);
+do $$ begin begin perform public.rt_prepare_catalog();raise exception 'MFA bypass';exception when insufficient_privilege then null;end;begin insert into public.rt_categories(name) values('Forbidden');raise exception 'MFA bypass';exception when insufficient_privilege then null;end;end $$;
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
+do $$ declare c bigint; r uuid; begin
+insert into public.rt_categories(name,sort_order,active) values('QA temporal',90,true) returning id into c;
+insert into public.rt_products(sku,category_id,name,description,price_clp,active) values('RT-QA-TEMP',c,'Producto de prueba','Prueba reversible',1,false);
+insert into storage.objects(bucket_id,name) values('remotoys-product-images','12345678-1234-1234-1234-123456789abc.webp');
+perform public.rt_set_product_images('RT-QA-TEMP',array[]::text[],array['assets/productos/BC1043-01.webp','storage/12345678-1234-1234-1234-123456789abc.webp']);
+perform public.rt_set_product_images('RT-QA-TEMP',array['assets/productos/BC1043-01.webp','storage/12345678-1234-1234-1234-123456789abc.webp'],array['storage/12345678-1234-1234-1234-123456789abc.webp','assets/productos/BC1043-01.webp']);
+r:=public.rt_prepare_catalog();
+if (select jsonb_array_length(payload->'products') from public.rt_catalog_releases where id=r)<>34 then raise exception 'draft leaked'; end if;
+if exists(select 1 from public.rt_catalog_releases where id=r and payload::text like '%cost_clp%') then raise exception 'cost leaked'; end if;
+update public.rt_products set active=true where sku='RT-QA-TEMP';
+r:=public.rt_prepare_catalog();
+if (select jsonb_array_length(payload->'products') from public.rt_catalog_releases where id=r)<>35 then raise exception 'active missing';end if;
+if not exists(select 1 from public.rt_catalog_releases where id=r and payload::text like '%storage/12345678%') then raise exception 'photo missing';end if;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$ begin if (select count(*) from public.rt_catalog_releases)<>0 then raise exception 'release leak';end if;begin perform public.rt_prepare_catalog();raise exception 'nonmember bypass';exception when insufficient_privilege then null;end;end $$;
+rollback;

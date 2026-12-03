@@ -1,0 +1,2 @@
+# V5.2.0
+Catalog drafts, category creation/rename/order/activation, photo compression and ordering, and validated release snapshots. Existing images remain in Git. New marketing photos public by URL, no private documents. 12 photos/product, 512KiB/file, 400-object soft cap; 50 releases; no paid services. Release preparation/export does not publish the storefront. Live upload and static deployment pipeline remain to be verified. All catalog edits require owner + MFA. No data changed by tests.

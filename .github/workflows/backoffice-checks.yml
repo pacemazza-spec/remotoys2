@@ -2,10 +2,10 @@ name: Backoffice V5 foundation checks
 on:
   push:
     branches: [main, 'enhancement/backoffice-v5']
-    paths: ['admin/**','scripts/build-vercel.cjs','tests/admin-routes.cjs','supabase/**','tests/admin.cjs','tests/admin-v51.cjs','tests/backoffice-v51.sql','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
+    paths: ['admin/**','scripts/build-vercel.cjs','tests/admin-routes.cjs','supabase/**','tests/admin.cjs','tests/admin-v51.cjs','tests/admin-v52.cjs','tests/backoffice-v52.sql','tests/backoffice-v51.sql','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
   pull_request:
     branches: [main]
-    paths: ['admin/**','scripts/build-vercel.cjs','tests/admin-routes.cjs','supabase/**','tests/admin.cjs','tests/admin-v51.cjs','tests/backoffice-v51.sql','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
+    paths: ['admin/**','scripts/build-vercel.cjs','tests/admin-routes.cjs','supabase/**','tests/admin.cjs','tests/admin-v51.cjs','tests/admin-v52.cjs','tests/backoffice-v52.sql','tests/backoffice-v51.sql','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
 permissions:
   contents: read
 jobs:
@@ -40,6 +40,12 @@ jobs:
           create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
           create function auth.jwt() returns jsonb language sql stable as $jwt$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $jwt$;
           grant execute on function auth.jwt() to anon,authenticated;
+          create schema storage;
+          create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+          create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text references storage.buckets(id),name text);
+          alter table storage.objects enable row level security;
+          grant usage on schema storage to authenticated,anon;
+          grant select,insert on storage.objects to authenticated;
           grant usage on schema auth to anon,authenticated;
           grant execute on function auth.uid() to anon,authenticated;
           SQL
@@ -49,10 +55,15 @@ jobs:
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-db.sql
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261203202555_remotoys_owner_mfa_catalog_inventory.sql
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-v51.sql
+          psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261203213140_remotoys_catalog_drafts_images_releases.sql
+          psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261203213216_remotoys_catalog_snapshot_mvcc.sql
+          psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261203213246_remotoys_catalog_quota_policy_fix.sql
+          psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-v52.sql
       - run: node --check admin/admin.js
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/admin.cjs
       - run: node tests/admin-v51.cjs
+      - run: node tests/admin-v52.cjs
       - run: node scripts/build-vercel.cjs
       - run: node tests/admin-routes.cjs
