@@ -54,3 +54,7 @@ Archivo es la familia principal de toda la tienda: pesos 400 para texto, 500 par
 ## V4.2 — Integridad y SEO
 
 Ejecutar `node scripts/sync-catalog.cjs` tras cambios aprobados a `data/productos.json`; `--check` comprueba los derivados. Las fichas y las siete categorías se generan desde el catálogo activo. Eliminar la restauración histórica evita sobrescribir el catálogo vigente. Las fuentes y XLSX originales son históricos. CSP meta limitada; sin backend, stock vivo ni pagos. Ver `docs/AUDITORIA-V4.2.md`.
+
+## V4.2.1 — WhatsApp
+
+Shared filled Bootstrap Icons WhatsApp SVG (v1.13.1, https://github.com/twbs/icons/blob/v1.13.1/icons/whatsapp.svg; MIT license in docs/licenses/bootstrap-icons-MIT.txt). No runtime dependency. Original phone and order payload unchanged. Storefront assets versioned 4.2.1.
