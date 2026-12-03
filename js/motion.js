@@ -50,13 +50,13 @@ function page(name){
   const copy=[...hero.querySelectorAll('.editorial-copy > *')];
   const delay=stagger(mobile()?36:48);
   copy.forEach((el,i)=>run(el,{translateY:[mobile()?6:12,0],opacity:[0.88,1]},config.hero,Math.min(190,Number(delay(el,i,copy.length))||0)));
-  const art=hero.querySelector('.campaign-art img');if(art)run(art,{scale:[1.025,1]},config.hero+120);
+  const art=hero.querySelector('.campaign-art img');if(art)run(art,{opacity:[0.92,1]},config.hero);
  }
  if(name==='catalogo'){catalog(document.querySelector('#results'),null);return}
  // Taste: no generic scroll reveals. One product-photo moment on the home page.
  const moment=document.querySelector('.editorial-feature .feature-photo img');
  if(name==='index'&&moment&&!seen.has(moment)&&'IntersectionObserver' in window){
-  observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);seen.add(entry.target);run(entry.target,{scale:[1.035,1]},620)}},{threshold:0.3});
+  observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);seen.add(entry.target);run(entry.target,{opacity:[0.9,1]},420)}},{threshold:0.3});
   observer.observe(moment);
  }
 }
