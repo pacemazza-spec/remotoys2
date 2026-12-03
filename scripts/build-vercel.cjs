@@ -24,7 +24,7 @@ const copy = (name) => {
 };
 const pages = fs.readdirSync(root).filter(n => /^(?:index|catalogo|producto|carrito|checkout|comparador|nosotros|contacto|404|p-[A-Za-z0-9.-]+|categoria-[a-z0-9-]+)\.html$/.test(n));
 for (const n of pages) copy(n);
-for (const n of ['css/site.css','js/site.js','js/motion.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/logo-dark.png','assets/favicon-64.png','assets/campana/hero-remotoys.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/catalog-review.js','admin/config.js','sitemap.xml']) copy(n);
+for (const n of ['css/site.css','js/site.js','js/live-catalog.js','js/motion.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/product-placeholder.svg','assets/logo-dark.png','assets/favicon-64.png','assets/campana/hero-remotoys.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/catalog-review.js','admin/config.js','sitemap.xml']) copy(n);
 // Vercel may serve the directory index at /admin without a trailing slash.
 // Anchor same-origin admin dependencies to the deployment root. The source
 // HTML stays portable for GitHub Pages and local development.
@@ -39,9 +39,20 @@ for(const asset of ['admin.css','config.js','catalog-review.js','admin.js']){
 fs.writeFileSync(adminFile,adminHtml);
 // Hosted administrative access: public identifiers only, never privileged API keys.
 fs.writeFileSync(path.join(out,'admin/config.js'),"// Remotoys hosted backoffice — public API identifiers only.\nwindow.RT_ADMIN_CONFIG = Object.freeze({\"supabaseUrl\":\"https://coydlvqpjqoefzktuskj.supabase.co\",\"publishableKey\":\"sb_publishable_GUmJDtzNk2B_gY9nIeYqPw_eciA-azQ\"});\n");
+// Live catalog only on hosted deployments; repository and offline regression remain portable.
+const liveStorefront=Boolean(process.env.VERCEL_ENV==='production'||process.env.VERCEL_ENV==='preview');
+if(liveStorefront){
+ const config=fs.readFileSync(path.join(out,'admin/config.js'),'utf8').replace('RT_ADMIN_CONFIG','RT_STOREFRONT_CONFIG');
+ fs.writeFileSync(path.join(out,'js/storefront-config.js'),config);
+}
 for (const n of [...pages,'js/site.js','sitemap.xml']) {
   const file = path.join(out,n);
   let content = fs.readFileSync(file,'utf8').split(oldBase).join(publicBase);
+  if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
+    content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
+    content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=5.4"></script><script src="js/live-catalog.js?v=5.4"></script>'+m.replace(/\?v=[^"]+/, '?v=5.4'));
+  }
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
   if (n.endsWith('.html') && !indexable) {
     content = content.replace(/<meta name="robots"[^>]*>/gi,'');

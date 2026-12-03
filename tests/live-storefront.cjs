@@ -1,0 +1,31 @@
+'use strict';
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),cp=require('node:child_process');
+cp.execFileSync(process.execPath,['scripts/build-vercel.cjs'],{stdio:'inherit',env:{...process.env,VERCEL_ENV:'preview'}});
+const root=path.resolve('dist'),original=JSON.parse(fs.readFileSync('data/productos.json','utf8')),p=original.find(x=>x.sku==='BC1043'),other=original.find(x=>x.sku==='9502E');
+const staged='UP-11111111-1111-4111-8111-111111111111.webp',newP={...p,sku:'LIVE-TEST-NEW',nombre:'Modelo nuevo fixture',categoria:'Categoría nueva fixture',precio:12345,disponibilidad:'available',imagenes:['assets/productos/'+staged]},rows=[{...p,precio:34567,disponibilidad:'sold_out'},{...other,disponibilidad:'unknown'},newP];
+const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
+const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!f.startsWith(root+path.sep)&&f!==root)throw Error();if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)}catch{res.writeHead(404);res.end()}});
+(async()=>{let browser;try{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';browser=await chromium.launch();const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ let data=rows,offline=false;
+ await page.route('https://coydlvqpjqoefzktuskj.supabase.co/**',async r=>{
+  const u=new URL(r.request().url()),h={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};
+  if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:h});
+  if(u.pathname.endsWith('/rt_storefront_catalog'))return r.fulfill({status:offline?503:200,contentType:'application/json',headers:h,body:JSON.stringify(data)});
+  if(u.pathname==='/storage/v1/object/sign/rt-catalog-drafts')return r.fulfill({status:200,contentType:'application/json',headers:h,body:JSON.stringify([{path:staged,signedURL:'/object/sign/rt-catalog-drafts/'+staged+'?token=fixture'}])});
+  if(u.pathname.includes('/object/sign/rt-catalog-drafts/'))return r.fulfill({status:200,contentType:'image/webp',headers:h,body:fs.readFileSync(p.imagenes[0])});
+  return r.abort();
+ });
+ await page.goto(base+'catalogo.html');await page.locator('#results .product').first().waitFor();assert.equal(await page.locator('#results .product').count(),3);
+ const sold=page.locator('.product').filter({hasText:p.nombre});assert.match(await sold.innerText(),/34[.,]567/);assert.match(await sold.innerText(),/Agotado/);assert.equal(await sold.locator('[data-add]').isDisabled(),true);
+ const added=page.locator('.product').filter({hasText:newP.nombre});assert.equal(await added.locator('a.product-pic').getAttribute('href'),'producto.html?sku=LIVE-TEST-NEW');await added.locator('a.product-pic').click();await page.locator('.detail-copy h1').waitFor();assert.equal(await page.locator('.detail-copy h1').innerText(),newP.nombre);await page.locator('#main-img').evaluate(x=>x.decode());assert.ok((await page.locator('#main-img').getAttribute('src')).includes('token=fixture'));
+ await page.locator('.detail-copy .actions [data-add]').click();await page.locator('#cart-drawer[open]').waitFor();await page.locator('#drawer-summary a[href="checkout.html"]').click();await page.locator('#checkout-form').waitFor();
+ await page.locator('[name=nombre]').fill('Cliente fixture');await page.locator('[name=telefono]').fill('+56912345678');await page.locator('[name=modalidad]').selectOption({label:'Despacho a coordinar'});await page.locator('[name=region]').selectOption({label:'Valparaíso'});await page.locator('[name=comuna]').fill('Viña del Mar');
+ await page.evaluate(()=>{window.open=url=>{window.__sent=url;return null}});
+ data=rows.map(x=>x.sku===newP.sku?{...x,precio:54321}:x);await page.locator('#checkout-form button[type=submit]').click();await page.getByText('El catálogo cambió.',{exact:false}).waitFor();assert.equal(await page.evaluate(()=>window.__sent),undefined);
+ await page.reload();await page.locator('#checkout-form').waitFor();assert.match(await page.locator('.totals').innerText(),/54[.,]321/);
+ await page.goto(base+'p-'+original.find(x=>!rows.some(y=>y.sku===x.sku)).sku+'.html');await page.getByText('Producto no disponible',{exact:true}).waitFor();
+ data=[];await page.goto(base+'index.html');await page.getByText('Catálogo en actualización',{exact:true}).waitFor();
+ offline=true;await page.goto(base+'catalogo.html');await page.getByText('No pudimos actualizar el catálogo.',{exact:false}).waitFor();assert.equal(await page.locator('#results [data-add]:enabled').count(),0);
+ assert.deepEqual(errors,[]);console.log('PASS: hosted catalog, current prices, new product/category, signed image, sold-out actions, stale checkout guard, removed/empty/offline catalog.');
+}catch(e){console.error(e);process.exitCode=1}finally{if(browser)await browser.close();server.close()}})();
