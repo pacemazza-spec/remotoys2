@@ -1,0 +1,3 @@
+# V5.2 increment 2 — Draft creation
+
+Owner + AAL2 only. New SKU is immutable, uppercase, unique and not retired. Creation uses restricted INSERT policy and column grants; active=false enforced by database. Creation audited using existing private trigger. No inventory or image fabricated. SQL candidate under supabase/pending is not a registered migration: Supabase CLI unavailable here. CI runs it on disposable PostgreSQL, not live. Promote via a proper migration after CI and review; do not deploy UI to production before migration. Remaining: category management, images, public publication pipeline, then orders and payments.
