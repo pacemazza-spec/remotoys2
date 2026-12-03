@@ -62,3 +62,7 @@ Shared filled Bootstrap Icons WhatsApp SVG (v1.13.1, https://github.com/twbs/ico
 ## V4.3 — Motion
 
 See docs/MOTION-V4.3.md. Local pinned Anime.js v4.2.2, MIT; js/motion.js is an optional dynamic module. Site behavior remains independent of animation. Normal, reduced-motion and unavailable-vendor regression cases included. No changes to catalog or checkout payload.
+
+## V4.4 — Taste Edition
+
+See docs/TASTE-AUDIT-V4.4.md: editorial photo-led feature, clear retail copy, simpler category directory and product cards, narrower motion system. Existing product data, prices, photographs, checkout, WhatsApp and SEO preserved. Comparative QA at four breakpoints.
