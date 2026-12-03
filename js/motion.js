@@ -1,4 +1,4 @@
-// Remotoys V4.4.1. Animation is progressive enhancement: no commerce state is written here.
+// Remotoys V4.5. Animation is progressive enhancement: no commerce state is written here.
 import { animate, stagger } from '../vendor/anime/anime.esm.min.js';
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
@@ -53,7 +53,19 @@ function page(name){
   const art=hero.querySelector('.campaign-art img');if(art)run(art,{opacity:[0.92,1]},config.hero);
  }
  if(name==='catalogo'){catalog(document.querySelector('#results'),null);return}
- // Taste: no generic scroll reveals. One product-photo moment on the home page.
+ // One coordinated photographic reveal, never move interactive links.
+ const collection=document.querySelector('.collection-gallery');
+ if(name==='index'&&collection&&!seen.has(collection)&&'IntersectionObserver' in window){
+  const collectionObserver=new IntersectionObserver(entries=>{
+   if(!entries.some(e=>e.isIntersecting))return;
+   collectionObserver.disconnect();if(!allowed()||!collection.isConnected||seen.has(collection))return;seen.add(collection);
+   const images=[...collection.querySelectorAll('.collection-media img')];
+   const timing=stagger(mobile()?38:65);
+   images.forEach((img,i)=>run(img,{opacity:[0.78,1],translateX:[mobile()?4:8,0]},360,Math.min(130,Number(timing(img,i,images.length))||0)));
+  },{threshold:0.18});
+  collectionObserver.observe(collection);
+ }
+ // One product-photo moment on the home page.
  const moment=document.querySelector('.editorial-feature .feature-photo img');
  if(name==='index'&&moment&&!seen.has(moment)&&'IntersectionObserver' in window){
   observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);seen.add(entry.target);run(entry.target,{opacity:[0.9,1]},420)}},{threshold:0.3});
@@ -79,5 +91,15 @@ export function start(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const el of [...active.keys()])stop(el)});
  document.addEventListener('focusin',e=>{for(const el of [...active.keys()])if(el.contains(e.target))stop(el)});
  document.addEventListener('close',e=>stop(e.target),true);
+ const arrowMotion=e=>{
+  if(!allowed())return;
+  const link=e.target.closest?.('[data-collection-cat]');
+  if(!link||(e.relatedTarget instanceof Node&&link.contains(e.relatedTarget)))return;
+  if(e.type==='pointerover'&&e.pointerType==='touch')return;
+  const arrow=link.querySelector('.collection-arrow');
+  if(arrow)run(arrow,{translateX:[0,4,0]},250);
+ };
+ document.addEventListener('pointerover',arrowMotion);
+ document.addEventListener('focusin',arrowMotion);
  return {page,capture,catalog,photo,dialog,count,total};
 }
