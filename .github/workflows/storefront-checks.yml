@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -22,6 +24,16 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/smoke.cjs
+      - name: Compare cold startup against V4.5
+        run: |
+          git worktree add --detach /tmp/remotoys-v45 fc694de0b3f42565fb2f31446430965208cb0473
+          node tests/performance.cjs /tmp/remotoys-v45
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remotoys-v451-performance
+          path: audit-results/v451/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:

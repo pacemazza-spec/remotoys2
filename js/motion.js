@@ -1,4 +1,4 @@
-// Remotoys V4.5. Animation is progressive enhancement: no commerce state is written here.
+// Remotoys V4.5.1. Animation is progressive enhancement: no commerce state is written here.
 import { animate, stagger } from '../vendor/anime/anime.esm.min.js';
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
@@ -44,15 +44,7 @@ function page(name){
  if(!allowed())return;
  observer?.disconnect();
  for(const el of active.keys())if(!el.isConnected)stop(el);
- const hero=document.querySelector('.campaign-hero');
- if(name==='index'&&hero&&!seen.has(hero)){
-  seen.add(hero);
-  const copy=[...hero.querySelectorAll('.editorial-copy > *')];
-  const delay=stagger(mobile()?36:48);
-  copy.forEach((el,i)=>run(el,{translateY:[mobile()?6:12,0],opacity:[0.88,1]},config.hero,Math.min(190,Number(delay(el,i,copy.length))||0)));
-  const art=hero.querySelector('.campaign-art img');if(art)run(art,{opacity:[0.92,1]},config.hero);
- }
- if(name==='catalogo'){catalog(document.querySelector('#results'),null);return}
+ if(name!=='index')return;
  // One coordinated photographic reveal, never move interactive links.
  const collection=document.querySelector('.collection-gallery');
  if(name==='index'&&collection&&!seen.has(collection)&&'IntersectionObserver' in window){

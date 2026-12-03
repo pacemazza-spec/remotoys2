@@ -281,3 +281,8 @@ body{background:#f5f4f0}
 .store-assistance{flex-direction:column;align-items:flex-start;gap:8px;padding:24px 0}
 }
 @media(max-width:360px){.collection-entry,.collection-entry-0{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);padding:12px 8px}.collection-copy p{font-size:.76rem}.collection-more a{font-size:.8rem}.collection-more small{margin-left:2px}}
+
+/* V4.5.1 — stable first paint, no entrance animation above the fold. */
+html{scroll-behavior:auto}
+.campaign-hero .editorial-copy,.campaign-hero .editorial-actions{animation:none!important}
+.brand img{width:100%;height:auto;object-fit:contain}
