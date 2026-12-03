@@ -58,3 +58,7 @@ Ejecutar `node scripts/sync-catalog.cjs` tras cambios aprobados a `data/producto
 ## V4.2.1 — WhatsApp
 
 Shared filled Bootstrap Icons WhatsApp SVG (v1.13.1, https://github.com/twbs/icons/blob/v1.13.1/icons/whatsapp.svg; MIT license in docs/licenses/bootstrap-icons-MIT.txt). No runtime dependency. Original phone and order payload unchanged. Storefront assets versioned 4.2.1.
+
+## V4.3 — Motion
+
+See docs/MOTION-V4.3.md. Local pinned Anime.js v4.2.2, MIT; js/motion.js is an optional dynamic module. Site behavior remains independent of animation. Normal, reduced-motion and unavailable-vendor regression cases included. No changes to catalog or checkout payload.
