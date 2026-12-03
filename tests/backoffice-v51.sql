@@ -1,0 +1,13 @@
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"aal":"aal1"}',true);
+do $$ declare n integer; begin update public.rt_products set price_clp=1 where sku='BC1043'; get diagnostics n=row_count; if n<>0 then raise exception 'aal1 write allowed'; end if; end $$;
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
+do $$ declare n integer; begin update public.rt_products set price_clp=32991,cost_clp=10000 where sku='BC1043'; get diagnostics n=row_count; if n<>1 then raise exception 'owner write failed'; end if;
+insert into public.rt_inventory(sku,on_hand) values('BC1043',3); update public.rt_inventory set on_hand=2 where sku='BC1043';
+if (select count(*) from public.rt_audit_log where entity_id='BC1043')<>3 then raise exception 'audit missing'; end if;
+if (select sum(quantity_delta) from public.rt_inventory_movements where sku='BC1043')<>2 then raise exception 'stock movements incorrect';end if; end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$ declare n integer; begin update public.rt_products set price_clp=1 where sku='BC1043';get diagnostics n=row_count;if n<>0 then raise exception 'nonmember write';end if;end $$;
+rollback;
