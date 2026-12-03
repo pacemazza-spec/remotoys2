@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),review=require('../admin/catalog-review.js');
+const p={sku:'A',nombre:'Auto',descripcion:'RC',destacado:'',precio:1000,categoria:'Autos',caracteristicas:[],incluye:[],imagenes:['assets/productos/A.webp']};
+const db={sku:'A',nombre:'Auto',description:'RC',highlight:'',precio:1000,categoria:'Autos',features:[],included:[],imagenes:['assets/productos/A.webp'],active:true,cost:555,stock:3};
+assert.equal(review([p],[db]).changes.length,0);
+assert.equal(review([p],[{...db,cost:12345,stock:99}]).changes.length,0);
+assert.ok(!JSON.stringify(review([p],[{...db,cost:12345,precio:2000}])).includes('12345'));
+assert.deepEqual(review([p],[{...db,precio:2000}]).changes[0].fields,['Precio']);
+assert.equal(review([p],[{...db,active:false}]).changes[0].kind,'Retiro propuesto');
+assert.equal(review([p],[]).issues.length,2);
+assert.equal(review([p],[db,{...db,sku:'B',imagenes:[]}]).issues.length,1);
+assert.equal(review([p],[db,{...db,sku:'B',categoria:'Áutos'}]).issues.length,1);
+assert.ok(review([{...p,imagenes:['assets/productos/A.webp','assets/productos/B.webp']}],[{...db,imagenes:['assets/productos/B.webp','assets/productos/A.webp']}]).changes[0].fields.includes('Fotografías'));
+assert.throws(()=>review([p,p],[db]),/duplicado/);
+console.log('PASS: catalog parity, privacy, price, withdrawal, missing SKU, images, category collision, duplicate SKU.');
