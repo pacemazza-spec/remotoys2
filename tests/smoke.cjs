@@ -1,3 +1,5 @@
+const {execFileSync}=require('node:child_process');
+if(execFileSync('git',['hash-object','data/productos.json'],{encoding:'utf8'}).trim()!=='5d29b8aa05f78622a18e12891ef222c6d78cc912'){execFileSync(process.execPath,['tests/storefront-dynamic.cjs'],{stdio:'inherit'});process.exit(0)}
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');

@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),crypto=require('node:crypto'),review=require('../admin/catalog-review.js'),validate=require('../scripts/prepare-publication.cjs');
+const p={sku:'A',nombre:'Auto',descripcion:'RC',destacado:'',precio:1000,categoria:'Autos',caracteristicas:[],incluye:[],imagenes:['assets/productos/A.webp'],fuente:'Catálogo original'};
+const raw=JSON.stringify([p]),hash=crypto.createHash('sha256').update(raw).digest('hex');
+const packet=review.makePublication([p],{products:[{...p,precio:2000,cost_clp:123456}],inactive_skus:[]},hash);
+assert.equal(packet.products[0].fuente,'Catálogo original');assert.equal(packet.products[0].precio,2000);assert.ok(!JSON.stringify(packet).includes('123456'));
+assert.equal(validate(packet,raw,[],()=>true).products.length,1);
+assert.throws(()=>validate({...packet,base_sha256:'0'.repeat(64)},raw,[],()=>true),/desactualizado/);
+assert.throws(()=>validate({...packet,products:[{...packet.products[0],cost_clp:1}]},raw,[],()=>true),/no autorizados/);
+assert.throws(()=>validate(packet,raw,[{sku:'A'}],()=>true),/retirado/);
+assert.throws(()=>validate(packet,raw,[],()=>false),/faltante/);
+assert.throws(()=>review.makePublication([p],{products:[],inactive_skus:[]},hash),/alertas/);
+assert.throws(()=>validate({...packet,assets:[{path:'../secret',base64:'abc'}]},raw,[],()=>true),/inválido/);
+console.log('PASS: snapshot export, private-field exclusion, stale baseline, retired SKU, missing assets, path traversal and incomplete snapshot.');

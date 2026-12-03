@@ -1,0 +1,3 @@
+# V5.2 increment 3 — Categories
+
+Create, rename and delete only unreferenced categories in backoffice. MFA owner required at database and UI. Case/accent/spacing-normalized category URL uniqueness, optimistic concurrency by updated_at, and audit for insert/update/delete. Existing FK protects all referenced products. New categories do not automatically publish. The name format intentionally supports the current Spanish/ASCII taxonomy and URL generator. The SQL is a candidate in supabase/pending, not deployed to production. The UI tolerates the pre-migration schema by reporting that management is unavailable. The shop remains unchanged. Browser regression uses a mocked API; live admin acceptance and migration promotion remain pending.
