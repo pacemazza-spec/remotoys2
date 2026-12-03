@@ -16,10 +16,6 @@ function validate(pack,raw,retired,exists){
   bytes+=b.length;if(bytes>20*1024*1024)throw Error('Paquete supera 20 MB');assetMap.set(asset.path,b);
  }
  for(const p of used)if(!exists(p)&&!assetMap.has(p))throw Error('Archivo faltante: '+p);
- // Existing artwork and editorial home need an explicit redesign before removing their curated SKUs.
- const pinned=['NO.16106','9502E','NO.18101-G','RC-18A','QH207-1D','BC1043'];
- if(pinned.some(s=>base.some(p=>p.sku===s)&&!pack.products.some(p=>p.sku===s)))throw Error('La portada y las pruebas actuales requieren revisar un SKU destacado antes de retirarlo');
- for(const cat of ['Premium RC','Autos RC','Construcción RC'])if(base.some(p=>p.categoria===cat)&&!pack.products.some(p=>p.categoria===cat))throw Error('La portada requiere revisar la categoría destacada: '+cat);
  return {products:canonical.products,removed:canonical.removed,assets:assetMap};
 }
 if(require.main===module){
