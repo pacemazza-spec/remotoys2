@@ -25,6 +25,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/smoke.cjs
       - run: node tests/publication-candidate.cjs
+      - run: node --check js/live-catalog.js
+      - run: node tests/live-storefront.cjs
+      - run: node tests/live-api.cjs
       - name: Compare cold startup against V4.5
         run: |
           git worktree add --detach /tmp/remotoys-v45 fc694de0b3f42565fb2f31446430965208cb0473
