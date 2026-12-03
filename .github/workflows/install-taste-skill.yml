@@ -1,0 +1,72 @@
+name: Install pinned Taste Skill
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/install-taste-skill.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: install-taste-skill-main
+  cancel-in-progress: false
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Remotoys main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Checkout reviewed upstream revision
+        uses: actions/checkout@v4
+        with:
+          repository: Leonxlnx/taste-skill
+          ref: 952435f63acece7d2fcb4b4d3c1786c1c43603e0
+          path: .taste-upstream
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Vendor skill without executing upstream code
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C .taste-upstream rev-parse HEAD)" = "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+          target=.agents/skills/design-taste-frontend
+          test -f .taste-upstream/skills/taste-skill/SKILL.md
+          test -z "$(find .taste-upstream/skills/taste-skill -type l -print -quit)"
+          mkdir -p "$target"
+          cp -a .taste-upstream/skills/taste-skill/. "$target/"
+          cp .taste-upstream/LICENSE "$target/LICENSE.upstream"
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          target=Path('.agents/skills/design-taste-frontend')
+          p=target/'SKILL.md'
+          raw=p.read_text(encoding='utf-8')
+          assert raw.startswith('---\n') and 'name: design-taste-frontend' in raw
+          # Preserve the original instructions, but omit automatic command hooks in the installed copy.
+          end=raw.index('\n---\n',4)
+          header=raw[4:end]
+          hook=header.find('\nhooks:')
+          if hook != -1:
+              header=header[:hook]
+          p.write_text('---\n'+header+'\n---\n'+raw[end+5:],encoding='utf-8')
+          (target/'INSTALLATION.json').write_text(json.dumps({'source':'https://github.com/Leonxlnx/taste-skill','revision':'952435f63acece7d2fcb4b4d3c1786c1c43603e0','version':'2.5.1','automatic_hooks':False,'project_overrides':'AGENTS.md'},indent=2)+'\n')
+          files=[x for x in target.rglob('*') if x.is_file()]
+          assert len(files)==1633, len(files)
+          assert (target/'scripts/gate.mjs').is_file()
+          assert (target/'scripts/consistency.mjs').is_file()
+          assert (target/'LICENSE.upstream').is_file()
+          assert '\nhooks:' not in p.read_text().split('\n---\n',1)[0]
+          print(f'INSTALLED Taste Skill 2.5.1: {len(files)} files, {sum(x.stat().st_size for x in files)} bytes; upstream hooks disabled.')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$target"
+          if ! git diff --cached --quiet; then
+            git commit -m "Install Taste Skill 2.5.1 (pinned, development only)"
+            git push origin HEAD:main
+          fi
+          git rev-parse HEAD

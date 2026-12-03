@@ -1,0 +1,12 @@
+# Remotoys2 — instrucciones de trabajo
+
+## Diseño y revisión
+Use the project skill `.agents/skills/design-taste-frontend/SKILL.md` for UI/UX, visual design, motion and frontend review. The upstream source is Taste Skill 2.5.1, pinned at 952435f63acece7d2fcb4b4d3c1786c1c43603e0. If the local folder is not present, consult the exact pinned upstream source and the installation workflow. Use the existing-project review workflow, not a blank starter. Treat the skill as design guidance, not a substitute for functional tests or business requirements.
+
+## Mandatory project overrides
+- Preserve the approved Remotoys motorsport/editorial identity, orange #F79817, charcoal, ivory, Archivo, original logo and campaign image (explicitly labelled illustrative). Do not automatically change palette, type, section heights, navigation or existing working layouts based on a generic template.
+- Real product photographs, active SKUs, catalog prices and source information are authoritative. Do not invent products, offers, stock, reviews, phone numbers, addresses, claims or testimonials. Retired SKUs stay excluded. Never use the skill's .example contacts or placeholder phone convention in production; preserve the real WhatsApp destination and complete order payload.
+- Product grids, compact sections, photo captions required for honesty, and the approved dark campaign hero are valid exceptions to upstream generic marketing-page rules. Do not force one section per viewport in a retail catalog. Keep the existing Anime.js layer, avoid a second animation engine, WebGL, decorative loops and blocking motion.
+- Keep static HTML/CSS/JS, GitHub Pages compatibility, canonical SEO pages and local catalog generation. No runtime dependency or network call from the skill. No payments, stock or backend simulation.
+- Review desktop 1440, tablet 1024/768 and mobile 390; check overflow, readable type, contrast, keyboard, focus, reduced motion, product links, filters, cart and checkout. Run `node scripts/sync-catalog.cjs --check` and the existing functional smoke tests. Record findings, exceptions and before/after evidence. Never report a pass without evidence.
+- Skill files are developer-only, not storefront assets. Do not copy its demo photos, starter templates, placeholder text, external trackers, or additional packages into production. Review third-party scripts before execution; automatic upstream Stop hook disabled deliberately in the vendored copy.
