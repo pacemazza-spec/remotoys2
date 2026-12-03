@@ -2,3 +2,5 @@
 .taste-upstream/
 audit-results/
 node_modules/
+dist/
+.vercel/

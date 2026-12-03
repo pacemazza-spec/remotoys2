@@ -1,0 +1,44 @@
+// Build only public storefront assets for Vercel; do not expose repo internals.
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const out = path.join(root, 'dist');
+const oldBase = 'https://pacemazza-spec.github.io/remotoys2/';
+const configured = process.env.REMOTOYS_SITE_URL?.trim();
+let publicBase = oldBase;
+if (configured) {
+  const url = new URL(configured);
+  if (url.protocol !== 'https:' || url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
+    throw new Error('REMOTOYS_SITE_URL must be an HTTPS origin');
+  }
+  publicBase = url.origin + '/';
+}
+const indexable = Boolean(configured && process.env.VERCEL_ENV === 'production');
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+const copy = (name) => {
+  const src = path.join(root, name), dest = path.join(out, name);
+  if (!fs.existsSync(src)) throw new Error('Missing required public file: ' + name);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.cpSync(src, dest, { recursive: true });
+};
+const pages = fs.readdirSync(root).filter(n => /^(?:index|catalogo|producto|carrito|checkout|comparador|nosotros|contacto|404|p-[A-Za-z0-9.-]+|categoria-[a-z0-9-]+)\.html$/.test(n));
+for (const n of pages) copy(n);
+for (const n of ['css/site.css','js/site.js','js/motion.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/logo-dark.png','assets/campana/hero-remotoys.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/config.js','sitemap.xml']) copy(n);
+for (const n of [...pages,'js/site.js','sitemap.xml']) {
+  const file = path.join(out,n);
+  let content = fs.readFileSync(file,'utf8').split(oldBase).join(publicBase);
+  if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
+  if (n.endsWith('.html') && !indexable) {
+    content = content.replace(/<meta name="robots"[^>]*>/gi,'');
+    content = content.replace('<head>','<head><meta name="robots" content="noindex,nofollow">');
+  }
+  fs.writeFileSync(file,content);
+}
+fs.writeFileSync(path.join(out,'robots.txt'),indexable?'User-agent: *\nDisallow: /admin/\nSitemap: '+publicBase+'sitemap.xml\n':'User-agent: *\nDisallow: /\n');
+const products = JSON.parse(fs.readFileSync(path.join(out,'data/productos.json'),'utf8'));
+for (const p of products) {
+  if (!fs.existsSync(path.join(out,'p-'+encodeURIComponent(p.sku)+'.html'))) throw new Error('Missing product page '+p.sku);
+  for (const im of p.imagenes) if (!fs.existsSync(path.join(out,im))) throw new Error('Missing product asset '+im);
+}
+console.log('Vercel output: '+pages.length+' storefront pages, '+products.length+' products, admin shell. Indexable: '+indexable);
