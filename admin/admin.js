@@ -10,11 +10,11 @@ const canWrite=()=>!!session&&role==='owner'&&session.aal==='aal2';
 function assurance(token){try{let p=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(p.padEnd(Math.ceil(p.length/4)*4,'='))).aal==='aal2'?'aal2':'aal1'}catch{return 'aal1'}}
 function setSession(token,expires){clearTimeout(timer);session={access_token:token,aal:assurance(token)};timer=setTimeout(clearSession,Math.max(1000,(Number(expires)||300)*1000-5000))}
 function stock(p){return Number.isInteger(p.stock)?p.stock:'Sin confirmar'}
-function safePhoto(path){return /^assets\/productos\/[A-Za-z0-9._-]+\.webp$/.test(path||'')?'../'+path:''}
+function safePhoto(path){if(/^assets\/productos\/UP-[0-9a-f-]+\.webp$/.test(path||''))return '';return /^assets\/productos\/[A-Za-z0-9._-]+\.webp$/.test(path||'')?'../'+path:''}
 function metric(label,value,desc){return '<div class="metric"><span>'+E(label)+'</span><strong>'+E(value)+'</strong><small>'+E(desc)+'</small></div>'}
 function dashboard(){const active=products.filter(p=>p.active!==false),cats=[...new Set(active.map(p=>p.categoria))],known=active.filter(p=>Number.isInteger(p.stock)).length;return '<h1>Resumen de operación</h1><p>Catálogo y preparación de la operación comercial.</p><div class="metrics">'+metric('Productos activos',active.length,'Catálogo cargado')+metric('Categorías',cats.length,'Catálogo activo')+metric('Stock informado',known+' / '+active.length,'Solo cantidades confirmadas')+metric('Pedidos registrados','—','Módulo aún no habilitado')+'</div><section class="panel"><h2>Categorías del catálogo</h2><div class="category-counts">'+cats.map(c=>'<div><span>'+E(c)+'</span><strong>'+active.filter(p=>p.categoria===c).length+'</strong></div>').join('')+'</div></section><section class="panel"><h2>Próximas operaciones</h2><p>Edición de productos e inventario con doble factor. Los cambios se guardan en Supabase, no se publican automáticamente en la tienda. Pedidos y pagos aún pendientes.</p><button data-go="products" class="primary">Consultar productos</button></section>'}
 function filtered(){return products.filter(p=>(!category||p.categoria===category)&&norm(p.nombre+' '+p.sku).includes(norm(query)))}
-function tableBody(inventory){const rows=filtered();$('#results-count').textContent=rows.length+' productos';$('#rows').innerHTML=rows.map(p=>'<tr><td>'+(safePhoto(p.imagenes?.[0])?'<img loading="lazy" alt="" src="'+E(safePhoto(p.imagenes[0]))+'">':'')+'</td><td>'+(p.active===false?'<span class="row-link">'+E(p.nombre)+'</span>':'<a class="row-link" href="../p-'+encodeURIComponent(p.sku)+'.html">'+E(p.nombre)+'</a>')+'<small>'+E(p.sku)+'</small></td><td>'+E(p.categoria)+'</td><td class="price">'+(inventory?E(stock(p)):E(money(p.precio)))+'</td><td><span class="unknown">'+(inventory?(Number.isInteger(p.stock)?'Confirmado':'Pendiente de conteo'):(p.active===false?'Inactivo':'Activo'))+'</span></td>'+(canWrite()?'<td><button class="edit-row" data-edit="'+E(p.sku)+'">'+(inventory?'Contar stock':'Editar')+'</button></td>':'')+'</tr>').join('')||'<tr><td colspan="6">No hay coincidencias.</td></tr>'}
+function tableBody(inventory){const rows=filtered();$('#results-count').textContent=rows.length+' productos';$('#rows').innerHTML=rows.map(p=>'<tr><td>'+(safePhoto(p.imagenes?.[0])?'<img loading="lazy" alt="" src="'+E(safePhoto(p.imagenes[0]))+'">':'')+'</td><td>'+(p.active===false?'<span class="row-link">'+E(p.nombre)+'</span>':'<a class="row-link" href="../p-'+encodeURIComponent(p.sku)+'.html">'+E(p.nombre)+'</a>')+'<small>'+E(p.sku)+'</small></td><td>'+E(p.categoria)+'</td><td class="price">'+(inventory?E(stock(p)):E(money(p.precio)))+'</td><td><span class="unknown">'+(inventory?(Number.isInteger(p.stock)?'Confirmado':'Pendiente de conteo'):(p.active===false?'Inactivo':'Activo'))+'</span></td>'+(canWrite()?'<td><button class="edit-row" data-edit="'+E(p.sku)+'">'+(inventory?'Contar stock':'Editar')+'</button>'+(inventory?'':' <button class="edit-row" data-images="'+E(p.sku)+'">Fotografías</button>')+'</td>':'')+'</tr>').join('')||'<tr><td colspan="6">No hay coincidencias.</td></tr>'}
 function catalog(inventory=false){const cats=[...new Set(products.map(p=>p.categoria))];return '<h1>'+(inventory?'Inventario':'Productos')+'</h1><p>'+(inventory?'El stock desconocido no equivale a cero.':'Precios en CLP. Los cambios quedan guardados en el backoffice; la tienda pública conserva su catálogo actual.')+'</p><div class="toolbar"><label>Buscar por nombre o SKU<input id="search" type="search" placeholder="Ej. BC1043" maxlength="120" value="'+E(query)+'"></label><label>Categoría<select id="category"><option value="">Todas</option>'+cats.map(c=>'<option '+(category===c?'selected':'')+' value="'+E(c)+'">'+E(c)+'</option>').join('')+'</select></label><button id="reset">Limpiar filtros</button>'+(!inventory?'<button id="export">Exportar CSV</button>'+(canWrite()?'<button id="new-product" class="primary">Nuevo producto</button><button id="review-catalog">Revisar publicación</button>':''):'')+'</div><p id="results-count" aria-live="polite"></p><div class="table-wrap" tabindex="0" aria-label="Tabla de productos"><table><thead><tr><th scope="col">Foto</th><th scope="col">Producto / SKU</th><th scope="col">Categoría</th><th scope="col">'+(inventory?'Disponible físicamente':'Precio CLP')+'</th><th scope="col">Estado</th>'+(canWrite()?'<th scope="col">Acción</th>':'')+'</tr></thead><tbody id="rows"></tbody></table></div>'}
 function csv(){const cell=s=>'"'+String(s??'').replace(/^[=+\-@\t\r\n]/,"'$&").replace(/"/g,'""')+'"';const data=[['SKU','Nombre','Categoría','Precio CLP'],...filtered().map(p=>[p.sku,p.nombre,p.categoria,p.precio])].map(r=>r.map(cell).join(';')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='remotoys-catalogo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function settings(){return '<h1>Configuración</h1><div class="panel settings-list"><div><strong>Base de datos</strong><p>'+ (session?'Sesión autorizada en Supabase.':'No hay sesión de base de datos activa.')+'</p></div><div><strong>Acceso</strong><p>'+(session?'Rol '+E(role)+'; '+(canWrite()?'edición habilitada mediante MFA.':'activa MFA para habilitar la edición.'):'Vista pública de información de catálogo; no es un acceso administrativo.')+'</p></div><div><strong>Pagos</strong><p>Mercado Pago sin configurar. No se realizan cobros.</p></div><div><strong>Publicación de catálogo</strong><p>La tienda conserva su catálogo estático hasta implementar sincronización segura.</p></div>'+(session&&role==='owner'?'<div><strong>Doble factor</strong><p>'+(canWrite()?'Verificado en esta sesión.':'Configura o verifica tu aplicación de autenticación para habilitar cambios.')+'</p><button id="mfa-open">'+(canWrite()?'Agregar autenticador de respaldo':'Activar / verificar MFA')+'</button></div>':'')+'</div>'}
@@ -109,6 +109,68 @@ function openCategoryForm(action,row){
   finally{if(btn.isConnected)btn.disabled=saved}
  };
 }
+const stagedImage=/^assets\/productos\/UP-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;
+const imageKey=path=>path.slice('assets/productos/'.length);
+async function storageImage(path,token,method='GET',body){
+ if(!stagedImage.test(path))throw Error('invalid image');
+ const endpoint=method==='GET'?'object/authenticated/':'object/';
+ const res=await fetch(cfg.supabaseUrl+'/storage/v1/'+endpoint+'rt-catalog-drafts/'+encodeURIComponent(imageKey(path)),{method,body,headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,...(body?{'Content-Type':'image/webp','x-upsert':'false'}:{})},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+ if(!res.ok)throw Error('storage rejected');
+ if(method==='GET'){const blob=await res.blob();if(blob.size>2097152||blob.type!=='image/webp')throw Error('invalid asset');return blob}
+}
+async function prepareWebp(file){
+ if(!file||file.size>10485760||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Selecciona JPG, PNG o WebP de hasta 10 MB.');
+ const bitmap=await createImageBitmap(file);
+ try{
+  if(bitmap.width*bitmap.height>40000000)throw Error('Imagen demasiado grande.');
+  const factor=Math.min(1,1400/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*factor));canvas.height=Math.max(1,Math.round(bitmap.height*factor));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.85));
+  if(!blob||blob.type!=='image/webp'||blob.size>2097152)throw Error('No se pudo optimizar a WebP de hasta 2 MB.');
+  return blob;
+ }finally{bitmap.close()}
+}
+function openImages(sku){
+ if(!canWrite())return;const p=products.find(x=>x.sku===sku);if(!p)return;
+ const current=session,expected=[...(p.imagenes||[])],paths=[...expected],staged=new Map();
+ let busy=false,closed=false;
+ modal('Fotografías · '+sku,'<p>La primera fotografía será la principal. Los archivos nuevos se optimizan y guardan en almacenamiento privado; la tienda no cambia hasta la publicación.</p><div id="image-list"></div><label>Agregar fotografía (JPG, PNG o WebP)<input id="image-upload" type="file" accept="image/jpeg,image/png,image/webp"></label><p id="image-status" role="status"></p><button class="primary" id="save-images">Guardar galería</button>');
+ const target=$('#image-list'),upload=$('#image-upload'),save=$('#save-images'),status=$('#image-status');
+ const alive=()=>session===current&&dialog.open&&target.isConnected&&!closed;
+ const cleanup=()=>{closed=true;for(const url of staged.values())URL.revokeObjectURL(url);staged.clear()};
+ dialog.addEventListener('close',cleanup,{once:true});
+ function lock(value){busy=value;upload.disabled=value;save.disabled=value;target.querySelectorAll('button').forEach(b=>b.disabled=value||b.dataset.boundary==='true')}
+ async function preview(img,path){
+  if(staged.has(path)){img.src=staged.get(path);return}
+  if(!stagedImage.test(path)){img.src=safePhoto(path);return}
+  try{const blob=await storageImage(path,current.access_token);if(!alive()||!img.isConnected)return;const url=URL.createObjectURL(blob);staged.set(path,url);img.src=url}
+  catch{if(img.isConnected)img.alt='Vista previa no disponible'}
+ }
+ function draw(){
+  target.innerHTML=paths.length?'<div class="table-wrap"><table><thead><tr><th>Foto</th><th>Orden</th><th>Acciones</th></tr></thead><tbody>'+paths.map((path,i)=>'<tr><td><img data-preview="'+i+'" width="64" height="64" alt="Fotografía '+(i+1)+'"></td><td>'+ (i===0?'Principal':'Foto '+(i+1))+'<small>'+E(imageKey(path))+'</small></td><td><button data-move="'+i+'" data-dir="-1" data-boundary="'+(i===0)+'" '+(i===0?'disabled':'')+'>Subir</button> <button data-move="'+i+'" data-dir="1" data-boundary="'+(i===paths.length-1)+'" '+(i===paths.length-1?'disabled':'')+'>Bajar</button> <button data-primary="'+i+'" data-boundary="'+(i===0)+'" '+(i===0?'disabled':'')+'>Principal</button> <button data-remove="'+i+'">Quitar</button></td></tr>').join('')+'</tbody></table></div>':'<p>Sin fotografías asociadas.</p>';
+  target.querySelectorAll('[data-preview]').forEach(img=>preview(img,paths[Number(img.dataset.preview)]));
+  lock(busy);
+ }
+ target.onclick=e=>{if(busy||!alive())return;const b=e.target.closest('button');if(!b||b.disabled)return;const i=Number(b.dataset.move??b.dataset.primary??b.dataset.remove);if(!Number.isInteger(i)||i<0||i>=paths.length)return;
+  if(b.dataset.remove!==undefined)paths.splice(i,1);else if(b.dataset.primary!==undefined)paths.unshift(paths.splice(i,1)[0]);else{const j=i+Number(b.dataset.dir);if(j>=0&&j<paths.length)[paths[i],paths[j]]=[paths[j],paths[i]]}
+  draw();status.textContent='Cambios sin guardar.';
+ };
+ upload.onchange=async()=>{
+  const file=upload.files?.[0];if(!file||busy||!alive())return;if(paths.length>=12){status.textContent='Máximo 12 fotografías por producto.';upload.value='';return}
+  lock(true);status.textContent='Optimizando y cargando…';
+  try{const blob=await prepareWebp(file);if(!alive())return;const path='assets/productos/UP-'+crypto.randomUUID()+'.webp';await storageImage(path,current.access_token,'POST',blob);if(!alive())return;paths.push(path);staged.set(path,URL.createObjectURL(blob));draw();status.textContent='Archivo cargado. Guarda la galería para asociarlo al producto.'}
+  catch{if(alive())status.textContent='No se pudo cargar la fotografía. Verifica formato, tamaño, permisos y conexión.'}
+  finally{if(alive()){upload.value='';lock(false)}}
+ };
+ save.onclick=async()=>{
+  if(busy||!alive())return;lock(true);let saved=false;
+  try{await api('/rest/v1/rpc/rt_replace_product_images','POST',{p_sku:sku,p_expected:expected,p_paths:paths},current.access_token);saved=true;if(!alive())return;const next=await getCatalog(current.access_token);if(!alive())return;products=next;dialog.close();render();msg('Galería guardada y auditada. Publicación pendiente.')}
+  catch{if(alive())status.textContent=saved?'Galería guardada, pero no se pudo recargar. Ingresa nuevamente.':'No se guardó la galería. Revisa el acceso o recarga si otra sesión hizo cambios.'}
+  finally{if(alive()&&!saved)lock(false)}
+ };
+ draw();
+}
 function openDraft(){
  if(!canWrite())return;
  const current=session;
@@ -140,7 +202,7 @@ function editProduct(sku){if(!canWrite())return;const p=products.find(x=>x.sku==
  if(!Array.isArray(rows)||rows.length!==1)throw Error('conflict');saved=true;if(session!==current)return;products=await getCatalog(current.access_token);if(session!==current)return;dialog.close();render();msg(inv?'Conteo guardado y auditado.':'Producto guardado en Supabase. Publicación en tienda pendiente.');
  }catch{if(session===current&&dialog.open)$('#dialog-error').textContent=saved?'Cambio guardado, pero no se pudo recargar el catálogo. Cierra sesión e ingresa de nuevo.':'No se guardó. Verifica MFA y datos, o recarga si el registro fue modificado por otra sesión.'}finally{if(button.isConnected)button.disabled=saved}}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-view],[data-go],[data-edit]');if(!b)return;if(b.dataset.edit)editProduct(b.dataset.edit);else go(b.dataset.view||b.dataset.go)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-view],[data-go],[data-edit],[data-images]');if(!b)return;if(b.dataset.images)openImages(b.dataset.images);else if(b.dataset.edit)editProduct(b.dataset.edit);else go(b.dataset.view||b.dataset.go)});
 authUI();
 if(configured){msg('Acceso restringido a usuarios autorizados.');}else{fetch('../data/productos.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(p=>{products=p.map(x=>({...x,active:true}));msg('Vista previa de solo lectura: usa los datos públicos de la tienda. Supabase no está conectado. No se registran pedidos ni modificaciones.');render()}).catch(()=>{msg('No fue posible cargar el catálogo.');content.innerHTML='<p>Intenta recargar la página.</p>'})}
 })();
