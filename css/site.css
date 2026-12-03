@@ -192,3 +192,14 @@ body{background:#f5f4f0}
 /* V4.4.1 — keep drawer controls stationary even during fallback animation. */
 @keyframes drawer-in-stable{from{opacity:.92}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){.drawer[open]{animation:drawer-in-stable .18s ease-out both}.drawer-row,.drawer-qty button{transition-property:background-color,border-color,color;transform:none}.drawer-qty button:active{scale:1}}
+
+/* V4.4.2 home: show actual catalog product, no generated campaign artwork or graphic overlay. */
+.hero.campaign-hero:has(.catalog-photo){aspect-ratio:2.36;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);min-height:465px}
+.campaign-hero .catalog-photo{background:#171716}
+.campaign-hero .catalog-photo img{object-fit:contain;object-position:center;filter:none}
+.campaign-hero .catalog-photo::after{display:none}
+.campaign-hero .catalog-photo .campaign-credit{background:#171716;color:#fff;text-decoration:none;padding:11px 13px;font-size:.75rem;min-height:44px;display:inline-flex;align-items:center;border-radius:6px}
+.campaign-hero .catalog-photo .campaign-credit:hover{text-decoration:underline}
+.editorial-feature .feature-photo img{object-position:center}
+@media(max-width:1024px){.hero.campaign-hero:has(.catalog-photo){aspect-ratio:auto;min-height:435px}}
+@media(max-width:760px){.hero.campaign-hero:has(.catalog-photo){grid-template-columns:1fr;min-height:0}.campaign-hero .catalog-photo{aspect-ratio:679/524}.campaign-hero .catalog-photo .campaign-credit{font-size:.72rem}}

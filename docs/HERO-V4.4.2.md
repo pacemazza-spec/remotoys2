@@ -1,0 +1,3 @@
+# V4.4.2 — Catalog photo hero
+
+Customer feedback: the generated car looked artificial. Replace the campaign render with existing unmodified catalog asset NO.16106-02.webp (679×524), link to its actual product, synchronize static HTML, preloaded asset and Open Graph image, and use the existing NO.16106-03.webp motor/chassis detail in the editorial section rather than repeating the hero. No AI generation, no new assets, no changes to prices, stock, checkout or backoffice. Supplier-catalog photography provenance is not independently verified. Home cache revision 4.4.2; other pages remain 4.4.1 as the change is home-specific. Regression checks updated to verify actual photo, dimensions and link. Deployment verification pending.
