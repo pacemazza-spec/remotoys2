@@ -2,10 +2,10 @@ name: Backoffice V5 foundation checks
 on:
   push:
     branches: [main, 'enhancement/backoffice-v5']
-    paths: ['admin/**','scripts/build-vercel.cjs','tests/admin-routes.cjs','supabase/**','tests/admin.cjs','tests/admin-v51.cjs','tests/catalog-review.cjs','tests/backoffice-v51.sql','tests/backoffice-v52.sql','tests/backoffice-v52-categories.sql','tests/storage-fixture.sql','tests/backoffice-v52-images.sql','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
+    paths: ['admin/**','scripts/build-vercel.cjs','tests/admin-routes.cjs','supabase/**','tests/admin.cjs','tests/admin-v51.cjs','tests/catalog-review.cjs','tests/backoffice-v51.sql','tests/backoffice-v52.sql','tests/backoffice-v52-categories.sql','tests/storage-fixture.sql','tests/backoffice-v52-images.sql','tests/backoffice-v52-publication.sql','tests/publication-package.cjs','scripts/prepare-publication.cjs','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
   pull_request:
     branches: [main]
-    paths: ['admin/**','scripts/build-vercel.cjs','tests/admin-routes.cjs','supabase/**','tests/admin.cjs','tests/admin-v51.cjs','tests/catalog-review.cjs','tests/backoffice-v51.sql','tests/backoffice-v52.sql','tests/backoffice-v52-categories.sql','tests/storage-fixture.sql','tests/backoffice-v52-images.sql','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
+    paths: ['admin/**','scripts/build-vercel.cjs','tests/admin-routes.cjs','supabase/**','tests/admin.cjs','tests/admin-v51.cjs','tests/catalog-review.cjs','tests/backoffice-v51.sql','tests/backoffice-v52.sql','tests/backoffice-v52-categories.sql','tests/storage-fixture.sql','tests/backoffice-v52-images.sql','tests/backoffice-v52-publication.sql','tests/publication-package.cjs','scripts/prepare-publication.cjs','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
 permissions:
   contents: read
 jobs:
@@ -56,9 +56,12 @@ jobs:
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/storage-fixture.sql
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f supabase/pending/v52_images.sql
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-v52-images.sql
+          psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f supabase/pending/v52_publication.sql
+          psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-v52-publication.sql
       - run: node --check admin/admin.js
       - run: node --check admin/catalog-review.js
       - run: node tests/catalog-review.cjs
+      - run: node tests/publication-package.cjs
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/admin.cjs

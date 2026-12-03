@@ -25,5 +25,29 @@ function reviewCatalog(published,backoffice){
   if(!backoffice.some(p=>p.active===true))issues.push({sku:"Catálogo",message:"No hay productos activos."});
   return {changes,issues,publishedCount:published.length,activeCount:backoffice.filter(p=>p.active===true).length};
 }
+function snapshotRows(snapshot){
+ if(!snapshot||!Array.isArray(snapshot.products)||!Array.isArray(snapshot.inactive_skus))throw Error('Instantánea inválida');
+ return [...snapshot.products.map(p=>({sku:p.sku,nombre:p.nombre,description:p.descripcion,highlight:p.destacado,precio:p.precio,categoria:p.categoria,features:p.caracteristicas,included:p.incluye,imagenes:p.imagenes,active:true})),...snapshot.inactive_skus.map(sku=>({sku,active:false}))];
+}
+function makePublication(published,snapshot,baseSha){
+ if(!/^[a-f0-9]{64}$/.test(baseSha))throw Error('Base de publicación inválida');
+ const result=reviewCatalog(published,snapshotRows(snapshot));
+ if(result.issues.length)throw Error('Resuelve las alertas del catálogo antes de exportar.');
+ const previous=new Map(published.map(p=>[p.sku,p]));
+ const fields=['sku','nombre','descripcion','destacado','precio','categoria','caracteristicas','incluye','imagenes'];
+ const sourceFields=['fuente','paginas','precio_bm','observacion'];
+ const products=snapshot.products.map(p=>{
+  const row=Object.fromEntries(fields.map(k=>[k,p[k]]));
+  for(const k of sourceFields)if(previous.has(p.sku)&&Object.hasOwn(previous.get(p.sku),k))row[k]=previous.get(p.sku)[k];
+  return row;
+ });
+ // Preserve the approved ordering for existing products; add new SKUs deterministically.
+ const ranks=new Map(published.map((p,i)=>[p.sku,i]));
+ products.sort((a,b)=>(ranks.get(a.sku)??Infinity)-(ranks.get(b.sku)??Infinity)||a.sku.localeCompare(b.sku,'en'));
+ const removed=published.filter(p=>snapshot.inactive_skus.includes(p.sku)).map(p=>p.sku);
+ return {schema:'remotoys-publication-v1',base_sha256:baseSha,products,removed,assets:[]};
+}
+reviewCatalog.snapshotRows=snapshotRows;
+reviewCatalog.makePublication=makePublication;
 if(typeof module!=='undefined'&&module.exports)module.exports=reviewCatalog;
 else window.RTReviewCatalog=reviewCatalog;
