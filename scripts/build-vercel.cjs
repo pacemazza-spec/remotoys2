@@ -25,6 +25,8 @@ const copy = (name) => {
 const pages = fs.readdirSync(root).filter(n => /^(?:index|catalogo|producto|carrito|checkout|comparador|nosotros|contacto|404|p-[A-Za-z0-9.-]+|categoria-[a-z0-9-]+)\.html$/.test(n));
 for (const n of pages) copy(n);
 for (const n of ['css/site.css','js/site.js','js/motion.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/logo-dark.png','assets/favicon-64.png','assets/campana/hero-remotoys.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/config.js','sitemap.xml']) copy(n);
+// Hosted administrative access: public identifiers only, never privileged API keys.
+fs.writeFileSync(path.join(out,'admin/config.js'),"// Remotoys hosted backoffice — public API identifiers only.\nwindow.RT_ADMIN_CONFIG = Object.freeze({\"supabaseUrl\":\"https://coydlvqpjqoefzktuskj.supabase.co\",\"publishableKey\":\"sb_publishable_GUmJDtzNk2B_gY9nIeYqPw_eciA-azQ\"});\n");
 for (const n of [...pages,'js/site.js','sitemap.xml']) {
   const file = path.join(out,n);
   let content = fs.readFileSync(file,'utf8').split(oldBase).join(publicBase);
