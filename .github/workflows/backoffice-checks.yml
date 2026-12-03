@@ -2,10 +2,10 @@ name: Backoffice V5 foundation checks
 on:
   push:
     branches: [main, 'enhancement/backoffice-v5']
-    paths: ['admin/**','supabase/**','tests/admin.cjs','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
+    paths: ['admin/**','supabase/**','tests/admin.cjs','tests/admin-v51.cjs','tests/backoffice-v51.sql','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
   pull_request:
     branches: [main]
-    paths: ['admin/**','supabase/**','tests/admin.cjs','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
+    paths: ['admin/**','supabase/**','tests/admin.cjs','tests/admin-v51.cjs','tests/backoffice-v51.sql','tests/backoffice-db.sql','.github/workflows/backoffice-checks.yml']
 permissions:
   contents: read
 jobs:
@@ -53,3 +53,4 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/admin.cjs
+      - run: node tests/admin-v51.cjs
