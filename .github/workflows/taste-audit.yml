@@ -1,0 +1,51 @@
+name: Taste Edition comparative audit
+on:
+  push:
+    branches: ['enhancement/taste-v4-4']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable catalog and generated pages
+        run: |
+          node --check js/site.js
+          node scripts/sync-catalog.cjs --check
+          git diff --exit-code 00e6183d5669c1b2062e66934004670c81964126 -- data/productos.json data/productos-retirados.json assets
+      - name: Checkout baseline
+        run: git worktree add --detach "$RUNNER_TEMP/remotoys-before" 00e6183d5669c1b2062e66934004670c81964126
+      - name: Install QA-only dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright axe-core
+          npx playwright install --with-deps chromium
+      - name: Functional regression (baseline)
+        working-directory: ${{ runner.temp }}/remotoys-before
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+        run: node tests/smoke.cjs
+      - name: Functional regression (candidate)
+        run: node tests/smoke.cjs
+      - name: Taste Skill copy lint (report only)
+        run: |
+          node .agents/skills/design-taste-frontend/scripts/copy-lint.mjs index.html catalogo.html p-NO.16106.html --kind product | tee taste-copy.txt
+        continue-on-error: true
+      - name: Visual, performance and accessibility audit
+        run: node tests/audit.cjs "$RUNNER_TEMP/remotoys-before"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remotoys-taste-v44-comparison
+          path: |
+            audit-results/
+            taste-copy.txt
+          if-no-files-found: warn
+          retention-days: 14

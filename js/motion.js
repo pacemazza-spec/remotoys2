@@ -1,4 +1,4 @@
-// Remotoys V4.3. Animation is progressive enhancement: no commerce state is written here.
+// Remotoys V4.4. Animation is progressive enhancement: no commerce state is written here.
 import { animate, stagger } from '../vendor/anime/anime.esm.min.js';
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
@@ -51,10 +51,11 @@ function page(name){
   const art=hero.querySelector('.campaign-art img');if(art)run(art,{scale:[1.025,1]},config.hero+120);
  }
  if(name==='catalogo'){catalog(document.querySelector('#results'),null);return}
- const items=document.querySelectorAll('#main .section-title,#main .campaign,#main .category,#main .budget-strip,#main .product');
- if('IntersectionObserver' in window){
-  observer=new IntersectionObserver(entries=>{let i=0;for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);if(!seen.has(entry.target)){seen.add(entry.target);reveal(entry.target,Math.min(120,i++*28))}}},{threshold:0.12});
-  items.forEach(el=>{if(!seen.has(el))observer.observe(el)});
+ // Taste: no generic scroll reveals. One product-photo moment on the home page.
+ const moment=document.querySelector('.editorial-feature .feature-photo img');
+ if(name==='index'&&moment&&!seen.has(moment)&&'IntersectionObserver' in window){
+  observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);seen.add(entry.target);run(entry.target,{scale:[1.035,1]},620)}},{threshold:0.3});
+  observer.observe(moment);
  }
 }
 function photo(el){
