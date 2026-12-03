@@ -1,0 +1,3 @@
+# V5.1.2 — MFA QR rendering
+
+Supabase Auth enrollment returns raw SVG XML (provider source: supabase/auth internal/api/mfa.go). The previous renderer only accepted strings beginning directly with `<svg` or a narrow data URI prefix, hiding the QR if an XML declaration preceded it. Parse raw XML and SVG data URIs, validate the SVG root, serialize only that root and render as a data image. Image load failure opens manual enrollment with explanatory status. No external QR service, dependency, secret logging or database change. Browser fixture now includes XML declaration and asserts successful image decoding and visibility before TOTP verification. Live enrollment remains user-validated. No additional costs.

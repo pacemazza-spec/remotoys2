@@ -36,8 +36,21 @@ async function openMfa(){
  if(factors.length&&!canWrite()){modal('Verifica tu autenticador','<p>Ingresa el código de seis dígitos de tu aplicación de autenticación.</p><form id="factor-form"><label>Autenticador<select name="factor">'+factors.map(x=>'<option value="'+E(x.id)+'">'+E(x.friendly_name||'Autenticador')+'</option>').join('')+'</select></label><label>Código<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required maxlength="6"></label><button class="primary">Verificar</button></form>');bindFactor(current);return}
  modal('Configurar doble factor','<p>Abre Google Authenticator, Microsoft Authenticator o un autenticador compatible. Genera una nueva configuración solo si vas a registrarla.</p><button id="enroll-factor" class="primary">Generar configuración</button>');
  $('#enroll-factor').onclick=async()=>{const btn=$('#enroll-factor');btn.disabled=true;try{const factor=await api('/auth/v1/factors','POST',{factor_type:'totp',friendly_name:'Remotoys '+new Date().toISOString().slice(0,19)},current.access_token);if(session!==current||!dialog.open)return;const qr=factor.totp?.qr_code;const secret=factor.totp?.secret;if(!factor.id||!secret)throw Error();
- modal('Vincula tu autenticador','<p>Escanea el QR o añade manualmente la clave a tu autenticador. No compartas esta clave.</p><img id="mfa-qr" alt="QR privado de configuración MFA" width="220" height="220"><details><summary>Clave de configuración manual</summary><code class="mfa-secret">'+E(secret)+'</code></details><form id="factor-form"><input name="factor" type="hidden" value="'+E(factor.id)+'"><label>Código de seis dígitos<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="primary">Activar y verificar</button></form>');
- const im=$('#mfa-qr');if(typeof qr==='string'&&qr.startsWith('data:image/svg+xml;'))im.src=qr;else if(typeof qr==='string'&&qr.trim().startsWith('<svg'))im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qr);else im.hidden=true;bindFactor(current);
+ modal('Vincula tu autenticador','<p>Escanea el QR o añade manualmente la clave a tu autenticador. No compartas esta clave.</p><img id="mfa-qr" alt="QR privado de configuración MFA" width="220" height="220"><p id="qr-status" role="status">Preparando QR…</p><details><summary>Clave de configuración manual</summary><code class="mfa-secret">'+E(secret)+'</code></details><form id="factor-form"><input name="factor" type="hidden" value="'+E(factor.id)+'"><label>Código de seis dígitos<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="primary">Activar y verificar</button></form>');
+ const im=$('#mfa-qr'),manual=dialog.querySelector('details');
+ const fallback=()=>{im.hidden=true;manual.open=true;$('#qr-status').textContent='No se pudo mostrar el QR. Usa la clave manual que aparece abajo.'};
+ im.addEventListener('error',fallback,{once:true});im.addEventListener('load',()=>{$('#qr-status').textContent='Escanea el código con tu autenticador.'},{once:true});
+ try{
+  if(typeof qr!=='string'||qr.length>2000000)throw Error('invalid QR');
+  let source=qr.trim();
+  if(/^data:image\/svg\+xml(?:;[^,]*)?,/i.test(source)){const comma=source.indexOf(',');const meta=source.slice(0,comma);source=/;base64$/i.test(meta)?atob(source.slice(comma+1)):decodeURIComponent(source.slice(comma+1))}
+  // Supabase returns raw XML/SVG, including an XML declaration and possibly comments.
+  const parsed=new DOMParser().parseFromString(source,'image/svg+xml'),svg=parsed.documentElement;
+  if(parsed.querySelector('parsererror')||svg.localName!=='svg'||svg.namespaceURI!=='http://www.w3.org/2000/svg')throw Error('invalid SVG');
+  // Keep the provider QR as an image (not inserted as executable DOM).
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+ }catch{fallback()}
+ bindFactor(current);
  }catch{if(session===current&&dialog.open)$('#dialog-error').textContent='No se pudo configurar el autenticador. Revisa que TOTP esté habilitado en Supabase.';if(btn.isConnected)btn.disabled=false}};
  }catch{if(session===current)msg('No se pudo consultar la configuración MFA. Intenta nuevamente.')}finally{loading=false}
 }
