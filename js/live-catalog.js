@@ -54,6 +54,7 @@
  async function quote(params){
  const q=await json('/rest/v1/rpc/rt_commercial_quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)});
  if(!q||!Number.isSafeInteger(q.subtotal)||q.subtotal<=0||!Number.isSafeInteger(q.discount)||q.discount<0||q.discount>q.subtotal||!['none','applied','invalid'].includes(q.discount_status)||(q.shipping!==null&&(!Number.isSafeInteger(q.shipping)||q.shipping<0))||(q.shipping===null?q.total!==null:q.total!==q.subtotal-q.discount+q.shipping))throw Error('invalid quote');
+ if(q.billable_kg!==undefined&&q.billable_kg!==null&&(!Number.isFinite(q.billable_kg)||q.billable_kg<=0))throw Error('invalid weight');
  return q;
  }
  window.RTLiveCatalog=Object.freeze({load,validate,loadCategories,loadHome,quote});
