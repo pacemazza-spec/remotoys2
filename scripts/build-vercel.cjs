@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist');
 const oldBase = 'https://pacemazza-spec.github.io/remotoys2/';
 const configured = process.env.REMOTOYS_SITE_URL?.trim();
-let publicBase = oldBase;
+let publicBase = process.env.VERCEL_ENV === 'production' ? 'https://remotoys.cl/' : oldBase;
 if (configured) {
   const url = new URL(configured);
   if (url.protocol !== 'https:' || url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
@@ -51,11 +51,11 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
     content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
-    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.4"></script><script src="js/live-catalog.js?v=7.4"></script>'+m.replace(/\?v=[^"]+/, '?v=7.4'));
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.5"></script><script src="js/live-catalog.js?v=7.5"></script>'+m.replace(/\?v=[^"]+/, '?v=7.5'));
   }
-  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=7.4');
+  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=7.5');
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
-  if (n.endsWith('.html') && !indexable) {
+  if (n.endsWith('.html') && (!indexable || /^(?:carrito|checkout|comparador|producto|404)\.html$/.test(n))) {
     content = content.replace(/<meta name="robots"[^>]*>/gi,'');
     content = content.replace('<head>','<head><meta name="robots" content="noindex,nofollow">');
   }
