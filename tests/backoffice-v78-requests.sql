@@ -1,0 +1,32 @@
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
+do $$begin if (public.rt_web_request_inbox()->>'enabled')::boolean then raise exception 'enabled by default';end if;end $$;
+select public.rt_set_web_intake(true);
+reset role;
+set local role anon;
+do $$declare q jsonb; p jsonb; r uuid;begin
+ q:=public.rt_commercial_quote('[{"sku":"BC1043","quantity":1}]','','Valparaíso','Viña del Mar','delivery');
+ p:=jsonb_build_object('subtotal',q->'subtotal','discount',q->'discount','shipping',q->'shipping','total',q->'total','code',q->'code','billable_kg',q->'billable_kg');
+ r:=public.rt_submit_web_request('10000000-0000-4000-8000-000000000078','[{"sku":"BC1043","quantity":1}]','','Valparaíso','Viña del Mar','delivery',p);
+ if r is null then raise exception 'request not captured';end if;
+ if public.rt_submit_web_request(r,'[{"sku":"BC1043","quantity":1}]','','Valparaíso','Viña del Mar','delivery',p) is distinct from r then raise exception 'idempotency failed';end if;
+ if public.rt_submit_web_request(r,'[{"sku":"BC1043","quantity":2}]','','Valparaíso','Viña del Mar','delivery',p) is not null then raise exception 'id reuse accepted';end if;
+ if public.rt_submit_web_request('20000000-0000-4000-8000-000000000078','[{"sku":"BC1043","quantity":1}]','','Valparaíso','Viña del Mar','delivery',p||'{"subtotal":1}') is not null then raise exception 'fake quote accepted';end if;
+ begin perform public.rt_web_request_inbox();raise exception 'anonymous inbox access';exception when insufficient_privilege then null;end;
+ begin perform public.rt_set_web_intake(false);raise exception 'anonymous config access';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+set local role authenticated;
+do $$declare cid uuid; oid uuid; x jsonb;begin
+ if (public.rt_web_request_inbox()->>'received_7d')::int<>1 then raise exception 'duplicate or fake quote stored';end if;
+ insert into public.rt_customers(name) values('QA fixture') returning id into cid;
+ oid:=public.rt_convert_web_request('10000000-0000-4000-8000-000000000078',cid);
+ if public.rt_convert_web_request('10000000-0000-4000-8000-000000000078',cid) is distinct from oid then raise exception 'duplicate order';end if;
+ if not exists(select 1 from public.rt_orders where id=oid and status='pending_confirmation') then raise exception 'not pending';end if;
+ if (public.rt_web_request_inbox()->>'converted_7d')::int<>1 then raise exception 'conversion not recorded';end if;
+end $$;
+select set_config('request.jwt.claims','{"aal":"aal1"}',true);
+do $$begin begin perform public.rt_web_request_inbox();raise exception 'AAL1 inbox';exception when insufficient_privilege then null;end;end $$;
+rollback;
