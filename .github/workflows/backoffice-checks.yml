@@ -36,7 +36,7 @@ jobs:
           create role anon nologin;
           create role authenticated nologin;
           create schema auth;
-          create table auth.users(id uuid primary key);
+          create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,invited_at timestamptz);
           create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
           create function auth.jwt() returns jsonb language sql stable as $jwt$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $jwt$;
           grant execute on function auth.jwt() to anon,authenticated;
@@ -60,6 +60,8 @@ jobs:
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-v52-publication.sql
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f supabase/pending/v53_manual_commerce.sql
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-v53-commerce.sql
+          psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f supabase/pending/v70_team.sql
+          psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-v70-team.sql
       - run: node --check admin/admin.js
       - run: node --check admin/catalog-review.js
       - run: node tests/catalog-review.cjs
