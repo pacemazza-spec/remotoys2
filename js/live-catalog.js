@@ -37,7 +37,7 @@
   const cats=rows.map(r=>{if(!r||!['name','title','description','alt'].every(k=>typeof r[k]==='string')||!Number.isInteger(r.sort)||(r.banner!==null&&!pattern.test(r.banner)))throw Error('invalid category');return {name:r.name,title:r.title,description:r.description,alt:r.alt,sort:r.sort,banner:r.banner}});
   const paths=[...new Set(cats.map(c=>c.banner).filter(Boolean))],urls=new Map();
   if(paths.length)try{
-   const result=await json('/storage/v1/object/sign/rt-category-banners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paths,expiresIn:3600})});
+   const result=await json('/storage/v1/object/sign/rt-category-banners',{signal:AbortSignal.timeout(1800),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paths,expiresIn:3600})});
    for(const e of Array.isArray(result)?result:[]){const signed=e.signedURL||e.signedUrl;if(!paths.includes(e.path)||typeof signed!=='string')continue;const u=new URL(signed.startsWith('/object/sign/')?'/storage/v1'+signed:signed,origin);if(u.origin===origin&&u.pathname==='/storage/v1/object/sign/rt-category-banners/'+e.path&&u.searchParams.has('token'))urls.set(e.path,u.href)}
   }catch{}
   return cats.map(c=>({...c,banner:urls.get(c.banner)||null}));
