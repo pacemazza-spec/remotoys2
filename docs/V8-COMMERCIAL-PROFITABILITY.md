@@ -37,3 +37,7 @@ Un módulo Comercial con vistas Resumen, Productos y precios, Canales/reglas y R
 
 ## Límites de esta intervención
 Solo diseño y consulta read-only. No se desplegó SQL/UI nueva ni se calculó margen de pedidos reales. Próximo incremento: reconciliar schema/constraints y escribir candidato probado. Los valores de costos, tarifas, base IVA de proveedores y acuerdos comerciales los suministra/valida el negocio. Validar tratamiento fiscal, redondeos y documentos con contador antes de uso contable.
+
+## Ayuda contextual
+
+Requisito obligatorio: cada costo, precio, impuesto, comisión y margen debe tener un icono ? con instrucción breve contextual (hover, teclado, tap). Véase [diccionario V8](V8-FINANCIAL-FIELD-HELP.md) y candidato de componente en admin. No utilizar valores históricos como datos actuales.
