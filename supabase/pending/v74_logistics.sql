@@ -34,8 +34,8 @@ begin
  perform rt_private.require_content_admin();
  if p_rows is null or jsonb_typeof(p_rows)<>'array' or octet_length(p_rows::text)>200000 then raise exception 'invalid batch';end if;
  if jsonb_array_length(p_rows) not between 1 and 500 then raise exception 'invalid batch size';end if;
- if exists(select 1 from jsonb_array_elements(p_rows) x where jsonb_typeof(x)<>'object' or coalesce(x->>'sku','') !~ '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$') then raise exception 'invalid SKU';end if;
- if (select count(distinct x->>'sku') from jsonb_array_elements(p_rows) x)<>jsonb_array_length(p_rows) then raise exception 'duplicate SKU';end if;
+ if exists(select 1 from jsonb_array_elements(p_rows) as row_value(v) where jsonb_typeof(row_value.v)<>'object' or coalesce(row_value.v->>'sku','') !~ '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$') then raise exception 'invalid SKU';end if;
+ if (select count(distinct row_value.v->>'sku') from jsonb_array_elements(p_rows) as row_value(v))<>jsonb_array_length(p_rows) then raise exception 'duplicate SKU';end if;
  for x in select value from jsonb_array_elements(p_rows) order by value->>'sku' loop
   if exists(select 1 from jsonb_object_keys(x) keys(k) where keys.k not in ('sku','weight_kg','height_cm','width_cm','length_cm','stock','price_clp','cost_clp','logistics_version','stock_version','product_version')) then raise exception 'unknown SKU field';end if;
   select * into p from public.rt_products where sku=x->>'sku' for update;
