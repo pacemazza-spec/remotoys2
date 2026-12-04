@@ -1,0 +1,38 @@
+begin;
+insert into auth.users(id,email,email_confirmed_at) values('10000000-0000-0000-0000-000000000007','admin-fixture@example.invalid',now());
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
+select public.rt_team_grant_admin('admin-fixture@example.invalid');
+do $$ begin if jsonb_array_length(public.rt_team_list())<>2 then raise exception 'team list mismatch';end if;end $$;
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000007',true);
+select set_config('request.jwt.claims','{"aal":"aal1"}',true);
+do $$begin
+ if exists(select 1 from public.rt_products) then raise exception 'admin aal1 read';end if;
+ begin perform public.rt_commerce_summary();raise exception 'admin aal1 commerce';exception when insufficient_privilege then null;end;
+ begin perform public.rt_team_list();raise exception 'admin team listing';exception when insufficient_privilege then null;end;
+end $$;
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
+do $$declare cid uuid; oid uuid; original text[]; begin
+ if not exists(select 1 from public.rt_products) then raise exception 'admin catalog inaccessible';end if;
+ update public.rt_products set price_clp=34567 where sku='BC1043';if not found then raise exception 'admin price update denied';end if;
+ insert into public.rt_categories(name) values('V70 fixture');
+ insert into public.rt_inventory(sku,on_hand) values('BC1043',5);
+ insert into public.rt_customers(name) values('Fixture') returning id into cid;
+ oid=public.rt_create_manual_order(cid,'[{"sku":"BC1043","quantity":2}]','manual',null,null,0);
+ perform public.rt_transition_manual_order(oid,'pending_confirmation','confirmed');
+ if (select reserved from public.rt_inventory where sku='BC1043')<>2 then raise exception 'admin stock failed';end if;
+ select array_agg(path order by position) into original from public.rt_product_images where sku='BC1043';
+ perform public.rt_replace_product_images('BC1043',original,original);
+ perform public.rt_commerce_summary();
+ if exists(select 1 from public.rt_audit_log) then raise exception 'admin global audit allowed';end if;
+ begin perform public.rt_team_list();raise exception 'admin team allowed';exception when insufficient_privilege then null;end;
+ begin perform public.rt_team_grant_admin('admin-fixture@example.invalid');raise exception 'admin promotion allowed';exception when insufficient_privilege then null;end;
+ begin perform public.rt_team_revoke_admin('00000000-0000-0000-0000-000000000001');raise exception 'admin revoke owner';exception when insufficient_privilege then null;end;
+ begin perform public.rt_catalog_publication_snapshot();raise exception 'admin SEO export allowed';exception when insufficient_privilege then null;end;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.rt_team_revoke_admin('10000000-0000-0000-0000-000000000007');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000007',true);
+do $$ begin if exists(select 1 from public.rt_products) then raise exception 'revoked access retained';end if;end $$;
+rollback;
