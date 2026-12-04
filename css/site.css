@@ -410,3 +410,14 @@ body{background:var(--rt-paper);color:var(--rt-ink)}
 .catalog-result-bar{margin:3px 0}
 .active-filters button{min-height:44px}
 }
+
+/* V7.1 — dynamic category landing banners, actual catalog photography. */
+.category-head{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:stretch;padding:0;margin:18px 0 26px;background:#252525;border-radius:3px;overflow:hidden;color:#fff;min-height:250px}
+.category-banner-copy{padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:center;gap:13px}
+.category-banner-copy .eyebrow{color:#f79817;font-size:.73rem;letter-spacing:.08em}
+.category-banner-copy h1{color:#fff;font-size:clamp(1.85rem,4vw,3.8rem);font-style:italic;line-height:1.04;letter-spacing:-.04em;margin:0}
+.category-banner-copy p{font-size:.94rem;color:#efefec;line-height:1.6;max-width:45ch;overflow-wrap:anywhere}
+.category-model-count{font-size:.82rem;color:#f3f1ec}
+.category-banner-image{background:#fff;min-width:0;display:grid;place-items:center;min-height:250px}
+.category-banner-image img{display:block;width:100%;height:100%;max-height:330px;object-fit:contain}
+@media(max-width:760px){.category-head{grid-template-columns:minmax(0,1fr);gap:0;min-height:0;margin:10px 0 18px}.category-banner-copy{padding:20px}.category-banner-image{min-height:0;max-height:210px}.category-banner-image img{max-height:210px}}

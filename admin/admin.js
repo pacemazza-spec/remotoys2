@@ -102,12 +102,12 @@ async function loadCategoryManager(){
  let rows=categories.length?categories:[...new Set(products.map(p=>p.categoria))].map(name=>({name}));
  if(editable){
   target.textContent='Cargando categorías…';
-  try{rows=await request('/rest/v1/rt_categories?select=id,name,updated_at&order=name',{},current.access_token)}
+  try{rows=await request('/rest/v1/rt_categories?select=id,name,updated_at,active,sort_order,display_title,description,banner_path,banner_alt&order=sort_order.asc,name.asc',{},current.access_token)}
   catch{if(target.isConnected)target.textContent='Gestión no disponible: verifica la migración de categorías y tu sesión.';return}
   if(session!==current||!target.isConnected)return;
  }
  const count=row=>products.filter(p=>row.id!=null?p.categoryId===row.id:p.categoria===row.name).length;
- target.innerHTML=(editable?'<button id="new-category" class="primary">Nueva categoría</button>':'<p>Vista de solo lectura. Se requiere doble factor para modificar categorías.</p>')+'<div class="table-wrap" tabindex="0"><table><thead><tr><th>Categoría</th><th>Productos en catálogo cargado</th>'+(editable?'<th>Acciones</th>':'')+'</tr></thead><tbody>'+rows.map(row=>'<tr><td>'+E(row.name)+'</td><td>'+count(row)+'</td>'+(editable?'<td><button class="edit-row" data-cat-edit="'+E(row.id)+'">Editar</button> <button class="edit-row" data-cat-delete="'+E(row.id)+'" '+(count(row)>0?'disabled title="Categoría con productos asociados"':'')+'>Eliminar</button></td>':'')+'</tr>').join('')+'</tbody></table></div>';
+ target.innerHTML=(editable?'<button id="new-category" class="primary">Nueva categoría</button>':'<p>Vista de solo lectura. Se requiere doble factor para modificar categorías.</p>')+'<div class="table-wrap" tabindex="0"><table><thead><tr><th>Categoría</th><th>Productos en catálogo cargado</th><th>Estado / banner</th>'+(editable?'<th>Acciones</th>':'')+'</tr></thead><tbody>'+rows.map(row=>'<tr><td>'+E(row.name)+'</td><td>'+count(row)+'</td><td>'+E(row.active===false?'Oculta':'Visible')+'<small>'+E(row.banner_path?'Banner personalizado':'Foto de producto automática')+'</small></td>'+(editable?'<td><button class="edit-row" data-cat-edit="'+E(row.id)+'">Editar</button> <button class="edit-row" data-cat-delete="'+E(row.id)+'" '+(count(row)>0?'disabled title="Categoría con productos asociados"':'')+'>Eliminar</button></td>':'')+'</tr>').join('')+'</tbody></table></div>';
  if(!editable)return;
  $('#new-category').onclick=()=>openCategoryForm('create',null);
  target.onclick=e=>{const btn=e.target.closest('[data-cat-edit],[data-cat-delete]');if(!btn||btn.disabled)return;const row=rows.find(x=>String(x.id)===(btn.dataset.catEdit||btn.dataset.catDelete));if(row)openCategoryForm(btn.dataset.catDelete?'delete':'edit',row)};
@@ -116,19 +116,21 @@ function openCategoryForm(action,row){
  if(!canWrite())return;
  const current=session,creating=action==='create',deleting=action==='delete';
  if(!creating&&!row?.updated_at){msg('No se pudo verificar la versión de la categoría. Recarga el módulo.');return}
- modal(creating?'Nueva categoría':deleting?'Eliminar categoría':'Editar categoría','<form id="category-form">'+(deleting?'<p>¿Eliminar <strong>'+E(row.name)+'</strong>? Solo es posible si no tiene productos asociados. No se elimina ninguna ficha.</p>':'<label>Nombre<input name="name" required maxlength="80" value="'+E(row?.name||'')+'"></label><p>Usa letras, números, espacios o guiones. El nombre debe generar una URL única.</p>')+'<button class="primary">'+(deleting?'Confirmar eliminación':creating?'Crear categoría':'Guardar cambios')+'</button></form>');
- const form=$('#category-form');
+ modal(creating?'Nueva categoría':deleting?'Eliminar categoría':'Editar categoría','<form id="category-form">'+(deleting?'<p>¿Eliminar <strong>'+E(row.name)+'</strong>? Solo es posible si no tiene productos asociados. No se elimina ninguna ficha.</p>':'<label>Nombre<input name="name" required maxlength="80" value="'+E(row?.name||'')+'"></label><label>Título comercial (opcional)<input name="display_title" maxlength="100" value="'+E(row?.display_title||'')+'"></label><label>Descripción de categoría<textarea name="description" maxlength="500">'+E(row?.description||'')+'</textarea></label><div class="field-pair"><label>Orden<input name="sort_order" type="number" min="0" max="9999" step="1" value="'+E(row?.sort_order??0)+'" required></label><label class="check-field"><input name="active" type="checkbox" '+(row?.active===true?'checked':'')+'> Visible en tienda</label></div><label>Banner (JPG, PNG o WebP)<input name="banner" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Texto alternativo de banner<input name="banner_alt" maxlength="160" value="'+E(row?.banner_alt||'')+'"></label>'+(row?.banner_path?'<label class="check-field"><input name="remove_banner" type="checkbox">Quitar banner personalizado</label>':'')+'<p>Usa una fotografía horizontal. Si no subes un banner, la tienda utilizará una foto real de la categoría. Las categorías vacías no aparecen en la navegación.</p>')+'<button class="primary">'+(deleting?'Confirmar eliminación':creating?'Crear categoría':'Guardar cambios')+'</button></form>');
+ const form=$('#category-form');let uploadedBanner=null,uploadedFile=null;
  form.onsubmit=async e=>{
   e.preventDefault();const btn=form.querySelector('button');if(btn.disabled||session!==current||!canWrite())return;
-  const name=deleting?'':String(new FormData(form).get('name')).trim();
+  const f=new FormData(form),name=deleting?'':String(f.get('name')).trim();
   if(!deleting&&!/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ][A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ -]{0,79}$/.test(name)){$('#dialog-error').textContent='Nombre inválido.';return}
   btn.disabled=true;let saved=false;
   try{
    const filter=creating?'':'?id=eq.'+encodeURIComponent(row.id)+'&updated_at=eq.'+encodeURIComponent(row.updated_at);
-   const rows=await api('/rest/v1/rt_categories'+filter,creating?'POST':deleting?'DELETE':'PATCH',deleting?undefined:{name},current.access_token,{Prefer:'return=representation'});
+   let payload;
+   if(!deleting){let banner=f.has('remove_banner')?null:row?.banner_path||null;const file=form.elements.banner.files[0],alt=String(f.get('banner_alt')||'').trim(),order=Number(f.get('sort_order'));if(!Number.isInteger(order)||order<0||order>9999)throw Error('Orden inválido');if((file||banner)&&!alt)throw Error('Describe el banner para accesibilidad.');if(file){if(uploadedFile!==file){const blob=await prepareWebp(file),key='CB-'+crypto.randomUUID()+'.webp';const upload=await fetch(cfg.supabaseUrl+'/storage/v1/object/rt-category-banners/'+encodeURIComponent(key),{method:'POST',body:blob,headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+current.access_token,'Content-Type':'image/webp','x-upsert':'false'},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});if(!upload.ok)throw Error('Carga rechazada');uploadedBanner=key;uploadedFile=file}banner=uploadedBanner}payload={name,display_title:String(f.get('display_title')||'').trim(),description:String(f.get('description')||'').trim(),sort_order:order,active:f.has('active'),banner_path:banner,banner_alt:banner?alt:''};}
+   const rows=await api('/rest/v1/rt_categories'+filter,creating?'POST':deleting?'DELETE':'PATCH',payload,current.access_token,{Prefer:'return=representation'});
    if(!Array.isArray(rows)||rows.length!==1)throw Error('conflict');
    saved=true;if(session!==current)return;const next=await getCatalog(current.access_token);if(session!==current)return;products=next;dialog.close();render();msg('Categoría '+(deleting?'eliminada':creating?'creada':'actualizada')+' y auditada. La tienda se actualiza al volver a cargar.');
-  }catch{if(session===current&&dialog.open)$('#dialog-error').textContent=saved?'Cambio guardado, pero no se pudo recargar. Ingresa nuevamente.':'No se guardó. Comprueba que el nombre y la URL sean únicos, que no haya productos asociados al eliminar y que la sesión esté vigente.'}
+  }catch{if(session===current&&dialog.open)$('#dialog-error').textContent=saved?'Cambio guardado, pero no se pudo recargar. Ingresa nuevamente.':'No se guardó. Comprueba el nombre único, el orden, la imagen WebP y su texto alternativo, los productos asociados y la sesión MFA.'}
   finally{if(btn.isConnected)btn.disabled=saved}
  };
 }
