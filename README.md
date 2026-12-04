@@ -1,4 +1,6 @@
-# REMOTOYS — Ecommerce V1
+# REMOTOYS — Ecommerce
+
+> **Entrada vigente (V7.9):** [PROJECT-CONTEXT.md](PROJECT-CONTEXT.md) · [Índice de documentación](docs/README.md) · [Agentes](AGENTS.md) · [Roadmap](docs/ROADMAP.md). La información que sigue es histórica (V1–V4.4); no usarla como descripción del backend/despliegue vigente.
 
 ## Probar
 1. Descomprime el ZIP completo.
