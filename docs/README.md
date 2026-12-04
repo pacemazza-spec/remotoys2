@@ -53,3 +53,10 @@
 - [Licencia Anime.js](../vendor/anime/LICENSE.md)
 
 No editar documentos históricos para fingir que un estado posterior existía antes. Consultar baseline vigente y actualizar mediante nuevas notas fechadas. El repositorio público no es lugar para chats literales con secretos/PII. El contexto maestro es una síntesis de decisiones y evidencia, no una exportación íntegra del chat.
+
+## V8 — Desarrollo comercial
+
+- [Rentabilidad multicanal](V8-COMMERCIAL-PROFITABILITY.md)
+- [Ayudas contextuales y diccionario de campos](V8-FINANCIAL-FIELD-HELP.md)
+
+- [Checkout simplificado](V8-CHECKOUT-SIMPLIFIED.md)
