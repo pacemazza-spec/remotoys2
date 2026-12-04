@@ -60,7 +60,7 @@ begin
    select * into i from public.rt_inventory where sku=p.sku for update;
    if not (x ? 'stock_version') or i.updated_at is distinct from (x->>'stock_version')::timestamptz then raise exception 'stale stock: %',p.sku;end if;
    if new_stock<coalesce(i.reserved,0) then raise exception 'stock below reserved: %',p.sku;end if;
-   insert into public.rt_inventory(sku,on_hand) values(p.sku,new_stock) on conflict(sku) do update set on_hand=excluded.on_hand;
+   if i.sku is null then insert into public.rt_inventory(sku,on_hand) values(p.sku,new_stock);else update public.rt_inventory set on_hand=new_stock where sku=p.sku;end if;
   end if;
   if x ?| array['price_clp','cost_clp'] then
    if not (x ? 'product_version') or p.updated_at is distinct from (x->>'product_version')::timestamptz then raise exception 'stale product: %',p.sku;end if;
