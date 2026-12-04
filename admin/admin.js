@@ -1,5 +1,233 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP'}).format(n),norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/* V8 contextual financial help. Public-safe copy; no real cost data. */
+const financialHelp = Object.freeze({
+  "legacy_cost": [
+    "Costo adquisición actual",
+    "Campo histórico en CLP por unidad. Ingresa solo el costo respaldado; confirma si incluye flete, arancel e IVA antes de migrarlo a V8. No uses precio de catálogo ni el factor histórico como costo real. Vacío = sin informar; cero = confirmado."
+  ],
+  "sale_price": [
+    "Precio venta CLP",
+    "Precio final de venta al cliente, en pesos chilenos. No es el costo de adquisición. En V8 se distinguirán neto, IVA y precio por canal."
+  ],
+  "shipping_charged": [
+    "Despacho cobrado al cliente",
+    "Monto CLP que paga el cliente por despacho. No es lo que cobra el transportista a Remotoys. Ingresa 0 solo cuando sea gratuito o retiro; vacío si aún está por coordinar."
+  ],
+  "shipping_tariff": [
+    "Tarifa de despacho",
+    "Monto CLP que se cobrará al cliente para esta comuna y tramo de peso. Usa una tarifa aprobada; no confundir con el costo real del courier."
+  ],
+  "free_shipping": [
+    "Envío gratis desde",
+    "Subtotal de productos después de descuento desde el cual el cliente no paga despacho. El costo del courier sigue existiendo. Vacío si no hay umbral."
+  ],
+  "discount_value": [
+    "Valor descuento",
+    "Si el tipo es porcentaje, ingresa puntos porcentuales: 10 = 10%. Si es monto fijo, ingresa CLP. Se descuenta de la venta, no del costo de adquisición."
+  ],
+  "discount_min": [
+    "Compra mínima",
+    "Subtotal mínimo de productos requerido para aplicar el código. Ingresa CLP; cero si no existe mínimo."
+  ],
+  "weight_limit": [
+    "Peso máximo del tramo",
+    "Límite superior en kg facturables del tramo. Se usa el mayor entre peso real y volumétrico según regla vigente; no inventes cobertura."
+  ],
+  "exw_usd": [
+    "Mercadería EXW USD",
+    "Precio unitario en dólares en fábrica, según Commercial Invoice/cotización. No incluye traslado de origen ni flete internacional; evita volver a sumarlos si ya están incluidos en FOB."
+  ],
+  "fob_usd": [
+    "Mercadería FOB USD",
+    "Precio unitario hasta el punto FOB pactado. Consulta factura e Incoterm; no dupliques gastos de origen ya incluidos."
+  ],
+  "fx": [
+    "Tipo de cambio CLP/USD",
+    "Pesos por dólar aplicados a esta compra o cálculo. Usa tipo efectivo documentado para costo real; en simulación, indica fecha y supuesto."
+  ],
+  "landed_factor": [
+    "Factor puesto Chile (estimado)",
+    "Multiplicador de simulación sobre EXW × tipo de cambio. La plantilla anterior usaba 1,7 como supuesto editable, no como dato real. No sumes nuevamente los gastos incluidos en el factor."
+  ],
+  "origin": [
+    "Gastos de origen",
+    "Retiro, transporte y manejo en origen no incluidos en Incoterm. Registra importe documentado y prorratea entre SKU según criterio elegido."
+  ],
+  "international_freight": [
+    "Flete internacional",
+    "Costo de transporte internacional del lote. Distribuye por peso, volumen, valor u otro criterio documentado; no confundas con entrega al cliente."
+  ],
+  "insurance": [
+    "Seguro internacional",
+    "Prima de seguro de la carga según póliza/factura. No ingreses el valor asegurado de la mercadería."
+  ],
+  "cif": [
+    "Valor CIF",
+    "Base de mercadería, flete y seguro para el cálculo aduanero según documentación. Es una base calculada; no se suma como un costo adicional."
+  ],
+  "duty": [
+    "Arancel / Ad Valorem",
+    "Derecho aduanero efectivamente pagado según DIN, clasificación y origen. Usa el monto documentado; no asumas una tasa fija ni preferencia."
+  ],
+  "import_vat": [
+    "IVA de importación",
+    "IVA pagado en la importación según DIN. Regístralo separado; solo la parte no recuperable integra el costo económico."
+  ],
+  "customs_agent": [
+    "Agente de aduana",
+    "Honorarios y servicios del agente según factura. Separa neto e IVA y evita duplicar gastos de terceros incluidos."
+  ],
+  "handling": [
+    "Manipuleo",
+    "Cargos por manejo de carga según liquidación. Ingresa solo lo no incluido en otros servicios."
+  ],
+  "port": [
+    "Gastos portuarios",
+    "Servicios y cargos de puerto o terminal documentados, separados de flete y manipuleo si corresponden."
+  ],
+  "deconsolidation": [
+    "Desconsolidación",
+    "Costo de separar la carga de un contenedor consolidado. Registra el cargo real si aplica."
+  ],
+  "bl_fee": [
+    "BL fee",
+    "Cargo documental del Bill of Lading o conocimiento de embarque. No es el valor del flete."
+  ],
+  "opening": [
+    "Apertura",
+    "Cargo específico por apertura de carga o contenedor, si fue facturado."
+  ],
+  "local_freight": [
+    "Transporte local de ingreso",
+    "Transporte desde puerto/bodega a recepción Remotoys. No es el despacho de venta al cliente."
+  ],
+  "storage_extra": [
+    "Aforo, bodegaje y sobreestadía",
+    "Gastos excepcionales de importación, cuando estén documentados. No duplicar bodegaje ni registrar un gasto inexistente."
+  ],
+  "allocation": [
+    "Prorrateo del lote",
+    "Distribuye gastos compartidos por unidades, valor, peso o volumen según naturaleza. La suma asignada debe coincidir con el gasto del lote."
+  ],
+  "landed_cost": [
+    "Costo unitario puesto Chile",
+    "Costo de adquisición más gastos de importación y transporte asignados, incluyendo impuestos no recuperables. Calculado por SKU; no volver a sumar los componentes en rentabilidad."
+  ],
+  "vat_credit": [
+    "IVA recuperable",
+    "Parte del IVA soportado que corresponde a crédito fiscal según documentación y régimen. Valida con contador; no asumas automáticamente que todo IVA se recupera."
+  ],
+  "sale_net": [
+    "Venta neta",
+    "Precio de venta sin IVA, después de descuentos. No es efectivo recibido ni utilidad."
+  ],
+  "sale_gross": [
+    "Venta bruta",
+    "Precio final con impuestos aplicables. Si ingresas precio neto B2B, el sistema calcula el bruto con la tasa configurada."
+  ],
+  "channel_price": [
+    "Precio por canal",
+    "Precio de venta para Mercado Libre, B2B, B2C directo o web. Usa lista específica; no confundas con costo ni supongas igualdad de canales."
+  ],
+  "b2b_price": [
+    "Precio negociado B2B",
+    "Precio pactado con ese cliente/SKU y tramo de cantidad. Indica si es neto o bruto, vigencia y condiciones. No afecta otras cuentas."
+  ],
+  "commission_rate": [
+    "Comisión variable",
+    "Porcentaje vigente según contrato, categoría y modalidad de venta. Define base neta/bruta, con/sin envío e IVA del cargo. El 20% de la plantilla antigua era simulación."
+  ],
+  "commission_fixed": [
+    "Cargo fijo",
+    "Cargo de plataforma por unidad u orden, según liquidación o regla vigente. Indica base y evita duplicar cargos incluidos en comisión."
+  ],
+  "payment_fee": [
+    "Comisión de pago",
+    "Cargo por procesar el pago. Solo registra el cargo adicional real o estimado; si ya está incluido en comisión marketplace, no lo sumes dos veces."
+  ],
+  "shipping_cost": [
+    "Costo real de despacho",
+    "Monto que cobra el courier o marketplace por entregar el pedido, separado de lo cobrado al comprador. Usa factura/liquidación; distingue IVA recuperable."
+  ],
+  "packaging": [
+    "Embalaje de venta",
+    "Caja, bolsa, protección y etiqueta utilizadas para preparar la venta. Registra costo por unidad u orden; no dupliques empaque original incluido en adquisición."
+  ],
+  "ads": [
+    "Publicidad atribuible",
+    "Gasto publicitario asignado a una venta o campaña con criterio documentado. Publicidad general sin atribución va a gastos del período."
+  ],
+  "returns": [
+    "Devoluciones y ajustes",
+    "Reembolso, costo de devolución, comisión no recuperada u otro ajuste documentado. Vincula al pedido y evita descontar dos veces la nota de crédito."
+  ],
+  "warranty": [
+    "Garantía / postventa",
+    "Costo real de garantía o provisión estimada identificada como tal. No convertir una estimación en gasto conciliado."
+  ],
+  "other_variable": [
+    "Otros costos variables",
+    "Gasto directamente asociado a la operación, respaldado y no incluido en otra categoría. Detalla concepto y si es por unidad o pedido."
+  ],
+  "settlement": [
+    "Liquidación recibida",
+    "Monto efectivamente abonado por el canal según liquidación. Puede diferir de venta y margen por retenciones, plazos o ajustes."
+  ],
+  "gross_margin": [
+    "Margen bruto",
+    "(Venta neta − costo de mercadería) / venta neta. No descuenta comisiones, embalaje ni despacho."
+  ],
+  "contribution": [
+    "Margen de contribución",
+    "(Ingreso neto − costos variables económicos) / ingreso neto. No equivale a utilidad neta ni al dinero liquidado."
+  ],
+  "markup": [
+    "Markup sobre costo",
+    "(Venta neta − costo) / costo. No es margen sobre venta. La fórmula de la antigua planilla mayorista usaba este denominador."
+  ],
+  "target_margin": [
+    "Margen objetivo",
+    "Porcentaje deseado sobre ingreso neto para este canal. No es una tasa garantizada. Usa para simular precio mínimo."
+  ],
+  "minimum_price": [
+    "Precio mínimo rentable",
+    "Precio calculado para alcanzar el margen objetivo con los costos y reglas confirmados. Si faltan datos o no existe solución, mostrar pendiente."
+  ],
+  "fixed_period": [
+    "Gastos fijos del período",
+    "Bodega, software, contabilidad y otros gastos generales. Registra por período; no descontar arbitrariamente de cada SKU."
+  ],
+  "source": [
+    "Fuente y estado",
+    "Indica factura, DIN, contrato, liquidación o supuesto. Distingue pendiente, estimado y real; no reemplaces datos desconocidos por cero."
+  ]
+});
+let financialHelpSerial=0;
+function attachFinancialHelp(root){
+ const legacy={cost:'legacy_cost',price:'sale_price',shipping:'shipping_charged',fee:'shipping_tariff',free:'free_shipping',max_kg:'weight_limit',value:'discount_value',min:'discount_min'};
+ for(const input of root.querySelectorAll('label > input, label > select')){
+  const label=input.parentElement;
+  const key=input.dataset.financialHelp||legacy[input.name];
+  if(!key||!financialHelp[key]||label.querySelector('.financial-help'))continue;
+  // Existing forms use these names only for commercial fields; future forms use data-financial-help explicitly.
+  if((input.name==='value'||input.name==='min')&&!input.closest('form')?.querySelector('[name="kind"]'))continue;
+  const [title,tip]=financialHelp[key],id='financial-help-'+(++financialHelpSerial);
+  const head=document.createElement('span'),caption=document.createElement('span'),control=document.createElement('span'),bubble=document.createElement('span');
+  head.className='financial-help-head';caption.className='financial-help-caption';control.className='financial-help';bubble.className='financial-help-tip';
+  // Keep the original wrapping label and input semantics. The help trigger has its own keyboard handling and never submits the form.
+  for(const node of Array.from(label.childNodes)){if(node!==input)caption.append(node);}
+  control.tabIndex=0;control.setAttribute('role','button');control.setAttribute('aria-label','Ayuda: '+title);control.setAttribute('aria-expanded','false');control.setAttribute('aria-controls',id);control.textContent='?';
+  bubble.id=id;bubble.setAttribute('role','tooltip');bubble.textContent=tip;bubble.hidden=true;
+  input.setAttribute('aria-describedby',[input.getAttribute('aria-describedby'),id].filter(Boolean).join(' '));
+  let pinned=false;const show=()=>{bubble.hidden=false;control.setAttribute('aria-expanded','true')};const hide=()=>{pinned=false;bubble.hidden=true;control.setAttribute('aria-expanded','false')};const toggle=()=>{if(pinned)hide();else{pinned=true;show()}};
+  control.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});control.addEventListener('pointerleave',()=>{if(!pinned&&document.activeElement!==control)hide()});
+  control.addEventListener('focus',show);control.addEventListener('blur',hide);control.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggle()});
+  control.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bubble.hidden){e.preventDefault();e.stopPropagation();hide()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggle()}});
+  head.append(caption,control,bubble);label.insertBefore(head,input);
+ }
+}
+
 const titles={dashboard:'Resumen',products:'Productos',categories:'Categorías',home:'Diseño de tienda',media:'Multimedia',marketing:'Marketing y descuentos',shipping:'Despachos',inventory:'Inventario',orders:'Pedidos',requests:'Solicitudes web',customers:'Clientes',payments:'Pagos',audit:'Historial',settings:'Configuración'};
 const cfg=window.RT_ADMIN_CONFIG||{},configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.supabaseUrl||'')&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(cfg.publishableKey||'');
 let products=[],categories=[],session=null,role=null,view='dashboard',query='',category='',timer,loading=false;
@@ -104,7 +332,7 @@ async function logout(){const t=session?.access_token;clearSession();if(t)try{aw
 $('#logout').onclick=logout;
 $('#login-form').onsubmit=async e=>{e.preventDefault();if(!configured||loading||session)return;loading=true;const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;$('#login-error').textContent='';let token;try{const f=new FormData(form);const auth=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:f.get('email'),password:f.get('password')})});token=auth.access_token;if(!token)throw Error('No session');const members=await request('/rest/v1/rt_admin_members?select=role',{},token);if(members.length!==1||!['owner','admin','viewer'].includes(members[0].role))throw Error('No membership');const data=await getCatalog(token);role=members[0].role;setSession(token,auth.expires_in);products=data;msg('Conectado a Supabase. Los cambios requieren doble factor.');authUI();render();if(['owner','admin'].includes(role)&&!canWrite())go('settings')}catch{if(token)try{await request('/auth/v1/logout',{method:'POST'},token)}catch{}$('#login-error').textContent='No se pudo acceder. Verifica tus credenciales y autorización administrativa.'}finally{form.reset();button.disabled=false;loading=false}};
 const dialog=$('#admin-dialog');
-function modal(title,body){dialog.replaceChildren();dialog.innerHTML='<div class="dialog-head"><h2>'+E(title)+'</h2><button type="button" id="dialog-close" aria-label="Cerrar">Cerrar</button></div>'+body+'<p id="dialog-error" role="alert"></p>';$('#dialog-close').onclick=()=>dialog.close();if(!dialog.open)dialog.showModal()}
+function modal(title,body){dialog.replaceChildren();dialog.innerHTML='<div class="dialog-head"><h2>'+E(title)+'</h2><button type="button" id="dialog-close" aria-label="Cerrar">Cerrar</button></div>'+body+'<p id="dialog-error" role="alert"></p>';$('#dialog-close').onclick=()=>dialog.close();attachFinancialHelp(dialog);if(!dialog.open)dialog.showModal()}
 dialog.addEventListener('close',()=>{if(!dialog.open)dialog.replaceChildren()});
 const api=(path,method,body,token,headers={})=>request(path,{method,body:body===undefined?undefined:JSON.stringify(body),headers},token);
 async function openMfa(){
