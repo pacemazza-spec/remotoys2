@@ -1,0 +1,42 @@
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select set_config('request.jwt.claims','{"aal":"aal1"}',true);
+do $$begin
+ begin perform public.rt_commercial_rules();raise exception 'AAL1 read allowed';exception when insufficient_privilege then null;end;
+ begin perform public.rt_save_discount('FIXTURE','percent',10,0,null,null,'Fixture',true);raise exception 'AAL1 write allowed';exception when insufficient_privilege then null;end;
+end $$;
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
+select public.rt_save_discount('FIXTURE','percent',10,0,null,null,'Fixture campaign',true);
+select public.rt_save_discount('EXPIRED','fixed',5000,0,now()-interval '2 days',now()-interval '1 day','Fixture',true);
+select public.rt_save_discount('INACTIVE','fixed',5000,0,null,null,'Fixture',false);
+select public.rt_save_shipping('Valparaíso','',5000,null,true);
+select public.rt_save_shipping('Valparaíso','Viña del Mar',3000,100000000,true);
+select public.rt_save_shipping('Metropolitana','',5000,1,true);
+reset role;
+set local role anon;
+do $$declare q jsonb; subtotal bigint;begin
+ q:=public.rt_commercial_quote('[{"sku":"BC1043","quantity":2}]','FIXTURE','Valparaíso','Viña del Mar','delivery');
+ subtotal:=(q->>'subtotal')::bigint;
+ if q->>'discount_status'<>'applied' or (q->>'discount')::bigint<>floor(subtotal::numeric/10) or q->>'shipping'<>'3000' or (q->>'total')::bigint<>subtotal-floor(subtotal::numeric/10)+3000 then raise exception 'quote mismatch';end if;
+ if public.rt_commercial_quote('[{"sku":"BC1043","quantity":1}]','EXPIRED','Valparaíso','Otra comuna','delivery')->>'discount_status'<>'invalid' then raise exception 'expired applied';end if;
+ if public.rt_commercial_quote('[{"sku":"BC1043","quantity":1}]','INACTIVE','Valparaíso','Otra comuna','delivery')->>'discount_status'<>'invalid' then raise exception 'inactive applied';end if;
+ if public.rt_commercial_quote('[{"sku":"BC1043","quantity":1}]','','Valparaíso','Otra comuna','delivery')->>'shipping'<>'5000' then raise exception 'region fallback';end if;
+ if public.rt_commercial_quote('[{"sku":"BC1043","quantity":1}]','','Metropolitana','Santiago','delivery')->>'shipping'<>'0' then raise exception 'free shipping threshold';end if;
+ if public.rt_commercial_quote('[{"sku":"BC1043","quantity":1}]','','Maule','Talca','delivery')->>'total' is not null then raise exception 'invented shipping';end if;
+ if public.rt_commercial_quote('[{"sku":"BC1043","quantity":1}]','','Valparaíso','Viña del Mar','pickup')->>'shipping' is not null then raise exception 'pickup fee invented';end if;
+ begin perform public.rt_commercial_quote('[{"sku":"BC1043","quantity":1},{"sku":"BC1043","quantity":1}]','','','','manual');raise exception 'duplicate accepted';exception when raise_exception then if sqlerrm<>'duplicate sku' then raise;end if;end;
+ begin perform public.rt_commercial_rules();raise exception 'public config exposed';exception when insufficient_privilege then null;end;
+ begin perform public.rt_save_shipping('Valparaíso','',1,null,true);raise exception 'public write';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+set local role authenticated;
+do $$declare cid uuid; oid uuid; subtotal bigint;begin
+ insert into public.rt_customers(name) values('Fixture discount') returning id into cid;
+ oid:=public.rt_create_discounted_order(cid,'[{"sku":"BC1043","quantity":1}]','whatsapp','Valparaíso','Viña del Mar',3000,'FIXTURE');
+ select sum(quantity::bigint*unit_price_clp) into subtotal from public.rt_order_items where order_id=oid;
+ if not exists(select 1 from public.rt_orders where id=oid and discount_code='FIXTURE' and discount_clp=floor(subtotal::numeric/10) and campaign='Fixture campaign') then raise exception 'discount not persisted';end if;
+ begin perform public.rt_create_discounted_order(cid,'[{"sku":"BC1043","quantity":1}]','manual',null,null,0,'EXPIRED');raise exception 'invalid code accepted';exception when raise_exception then if sqlerrm<>'invalid discount' then raise;end if;end;
+ if (select count(*) from public.rt_orders where customer_id=cid)<>1 then raise exception 'failed order not rolled back';end if;
+end $$;
+rollback;
