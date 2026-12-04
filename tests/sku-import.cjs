@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),imp=require('../admin/sku-import.js');
+const inventory=[{sku:'BC1043',weight_kg:null,height_cm:null,width_cm:null,length_cm:null,logistics_version:null,stock:10,reserved:3,stock_version:'2026-01-01T00:00:00Z',price_clp:50000,cost_clp:20000,product_version:'2026-01-01T00:00:00Z'}];
+const h=imp.columns.join(';')+'\n',parse=s=>imp.prepare(h+s,inventory);
+assert.equal(imp.prepare(imp.template(inventory),inventory).changes.length,0);
+let out=parse('BC1043;2,5;25;30;40;5;45000;0\n');assert.deepEqual(out.errors,[]);assert.equal(out.changes.length,1);assert.equal(out.changes[0].payload.weight_kg,2.5);assert.equal(out.changes[0].payload.cost_clp,0);assert.equal(out.changes[0].payload.stock_version,inventory[0].stock_version);
+out=parse('BC1043;;;;;3;;');assert.deepEqual(out.errors,[]);assert.deepEqual(out.changes[0].payload,{sku:'BC1043',stock:3,stock_version:inventory[0].stock_version});
+assert.equal(parse('BC1043;2;;;40;;;').errors.length,1);
+assert.equal(parse('BC1043;;;;;2;;').errors.length,1);
+assert.equal(parse('NO-SUCH;;;;;5;;').errors.length,1);
+assert.equal(parse('BC1043;;;;;5;;\nBC1043;;;;;6;;').errors.length,1);
+assert.equal(parse('BC1043;;;;;;=1+2;').errors.length,1);
+assert.equal(parse('"BC1043";"2,5";25;30;40;;;').errors.length,0);
+assert.throws(()=>imp.prepare('sku;reserved\nBC1043;0',inventory),/plantilla/);
+console.log('PASS: spreadsheet-compatible template, explicit zero, decimal comma, blank preservation, invalid / duplicate SKU and reserved stock checks.');
