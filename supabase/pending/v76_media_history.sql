@@ -15,10 +15,7 @@ begin
   if jsonb_typeof(p->'sections')<>'array' then return false;end if;
   if jsonb_array_length(p->'sections')>5 or exists(select 1 from jsonb_array_elements(p->'sections') x where jsonb_typeof(x)<>'string' or x#>>'{}' not in ('categories','campaign','budget','featured','assistance')) or (select count(distinct x) from jsonb_array_elements_text(p->'sections') x)<>jsonb_array_length(p->'sections') then return false;end if;
  end if;
- if p ? 'hero_banner' and (jsonb_typeof(p->'hero_banner')<>'string' or (p->>'hero_banner'<>'' and (p->>'hero_banner' !~ '^CB-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]webp
-exception when others then return false;
-end $$;
- or not exists(select 1 from storage.objects where bucket_id='rt-category-banners' and name=p->>'hero_banner')))) then return false;end if;
+ if p ? 'hero_banner' and (jsonb_typeof(p->'hero_banner')<>'string' or (p->>'hero_banner'<>'' and (p->>'hero_banner' !~ '^CB-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]webp$' or not exists(select 1 from storage.objects where bucket_id='rt-category-banners' and name=p->>'hero_banner')))) then return false;end if;
  if p ? 'hero_banner_alt' and (jsonb_typeof(p->'hero_banner_alt')<>'string' or length(p->>'hero_banner_alt')>160) then return false;end if;
  if coalesce(p->>'hero_banner','')<>'' and length(btrim(coalesce(p->>'hero_banner_alt','')))=0 then return false;end if;
  return true;
