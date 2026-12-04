@@ -1,0 +1,3 @@
+# V6.1 — Catalog and checkout
+
+Real stock-state filter, combined filter summaries and individually removable criteria, contextual category counts, URL persistence, compact mobile filters, accessible focus restoration, clearer order instructions and immediate invalidation of old WhatsApp fallback URLs when contact or cart changes. WhatsApp opens without referrer. Existing order payload is intentionally preserved; personal data is still sent in the WhatsApp URL, so privacy minimization remains incomplete. No new services or dependencies, no payment integration, no backend changes. Existing photo assets and motion system preserved. Browser regression and hosted API checks required before release.
