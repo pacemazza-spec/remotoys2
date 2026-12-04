@@ -51,8 +51,9 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
     content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
-    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=5.4"></script><script src="js/live-catalog.js?v=5.4"></script>'+m.replace(/\?v=[^"]+/, '?v=5.4'));
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=5.4"></script><script src="js/live-catalog.js?v=5.4"></script>'+m.replace(/\?v=[^"]+/, '?v=6.1'));
   }
+  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=6.1');
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
   if (n.endsWith('.html') && !indexable) {
     content = content.replace(/<meta name="robots"[^>]*>/gi,'');
