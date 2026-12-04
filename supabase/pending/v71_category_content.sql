@@ -1,4 +1,7 @@
 -- Category merchandising: structured content and independently uploaded banners.
+alter table public.rt_categories add column if not exists sort_order integer not null default 0, add column if not exists active boolean not null default true;
+-- Hosted V5 already has these columns; fresh CI databases did not.
+grant usage on schema rt_private to anon,authenticated;
 alter table public.rt_categories add column display_title text not null default '' check(length(display_title)<=100),
  add column description text not null default '' check(length(description)<=500),
  add column banner_path text check(banner_path is null or banner_path ~ '^CB-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]webp$'),
