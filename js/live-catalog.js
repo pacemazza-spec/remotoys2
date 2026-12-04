@@ -42,5 +42,14 @@
   }catch{}
   return cats.map(c=>({...c,banner:urls.get(c.banner)||null}));
  }
- window.RTLiveCatalog=Object.freeze({load,validate,loadCategories});
+ async function loadHome(){
+ const v=await json('/rest/v1/rpc/rt_storefront_home',{signal:AbortSignal.timeout(1400)});
+ if(!v||typeof v!=='object'||Array.isArray(v))return {};
+ const out={};for(const key of ['title','lead','cta','hero_sku','feature_sku'])if(typeof v[key]==='string'&&v[key].length<=400)out[key]=v[key];
+ if(Number.isInteger(v.hero_photo)&&v.hero_photo>=0&&v.hero_photo<12)out.hero_photo=v.hero_photo;
+ if(Array.isArray(v.featured_skus)&&v.featured_skus.length<=12&&v.featured_skus.every(x=>typeof x==='string'&&x.length<=64))out.featured_skus=v.featured_skus;
+ if(Array.isArray(v.sections)&&v.sections.length<=5&&new Set(v.sections).size===v.sections.length&&v.sections.every(x=>['categories','campaign','budget','featured','assistance'].includes(x)))out.sections=v.sections;
+ return out;
+ }
+ window.RTLiveCatalog=Object.freeze({load,validate,loadCategories,loadHome});
 })();
