@@ -58,5 +58,6 @@
  if(q.billable_kg!==undefined&&q.billable_kg!==null&&(!Number.isFinite(q.billable_kg)||q.billable_kg<=0))throw Error('invalid weight');
  return q;
  }
- window.RTLiveCatalog=Object.freeze({load,validate,loadCategories,loadHome,quote});
+ async function submitRequest(params){const r=await json('/rest/v1/rpc/rt_submit_web_request',{signal:AbortSignal.timeout(1600),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)});return r===params.p_id?r:null}
+ window.RTLiveCatalog=Object.freeze({load,validate,loadCategories,loadHome,quote,submitRequest});
 })();
