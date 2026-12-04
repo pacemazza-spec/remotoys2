@@ -6,7 +6,7 @@ function build(products,templates,archived){
  if(!products.length||new Set(products.map(p=>p.sku.toUpperCase())).size!==products.length||new Set(cats.map(cf)).size!==cats.length||products.some(p=>archived.some(a=>a.sku===p.sku)||!Number.isInteger(p.precio)||p.precio<=0||!p.imagenes.length||!p.imagenes.every(i=>/^assets\/productos\/[A-Za-z0-9._-]+\.webp$/.test(i))))throw Error("Invalid or retired product in active catalog");
  const json=x=>JSON.stringify(x).replace(/</g,"\\u003c");
  const csv=v=>{let s=Array.isArray(v)?v.join(" | "):String(v??"");return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
- const keys=["sku","nombre","descripcion","precio","categoria","destacado","caracteristicas","incluye","imagenes","fuente","paginas","precio_bm","observacion"];
+ const keys=["sku","nombre","descripcion","precio","categoria","destacado","caracteristicas","incluye","imagenes","fuente","paginas","observacion"];
  result["data/productos.js"]="window.PRODUCTOS = "+json(products)+";\n";
  result["data/productos.csv"]="\ufeff"+[keys.join(";"),...products.map(p=>keys.map(k=>csv(p[k])).join(";"))].join("\r\n")+"\r\n";
  const staticProducts=ps=>'<div class="static-products">'+ps.map(p=>'<a href="'+pf(p)+'"><img loading="lazy" decoding="async" src="'+esc(p.imagenes[0])+'" alt="'+esc(p.nombre)+'"><b>'+esc(p.nombre)+'</b><span>'+money(p.precio)+'</span></a>').join("")+'</div>';

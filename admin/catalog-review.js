@@ -35,7 +35,7 @@ function makePublication(published,snapshot,baseSha){
  if(result.issues.length)throw Error('Resuelve las alertas del catálogo antes de exportar.');
  const previous=new Map(published.map(p=>[p.sku,p]));
  const fields=['sku','nombre','descripcion','destacado','precio','categoria','caracteristicas','incluye','imagenes'];
- const sourceFields=['fuente','paginas','precio_bm','observacion'];
+ const sourceFields=['fuente','paginas','observacion'];
  const products=snapshot.products.map(p=>{
   const row=Object.fromEntries(fields.map(k=>[k,p[k]]));
   for(const k of sourceFields)if(previous.has(p.sku)&&Object.hasOwn(previous.get(p.sku),k))row[k]=previous.get(p.sku)[k];

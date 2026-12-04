@@ -20,6 +20,7 @@ jobs:
           node-version: '22'
       - run: node --check js/site.js
       - run: node scripts/sync-catalog.cjs --check
+      - run: node tests/seo-build.cjs
       - run: node scripts/build-vercel.cjs
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium

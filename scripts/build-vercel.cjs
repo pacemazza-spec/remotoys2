@@ -62,10 +62,8 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   fs.writeFileSync(file,content);
 }
 fs.writeFileSync(path.join(out,'robots.txt'),indexable?'User-agent: *\nDisallow: /admin/\nSitemap: '+publicBase+'sitemap.xml\n':'User-agent: *\nDisallow: /\n');
-const products = JSON.parse(fs.readFileSync(path.join(out,'data/productos.json'),'utf8')).map(({precio_bm,...p})=>p);
-// Keep supplier/reference price out of hosted public assets; Git history is not rewritten.
-fs.writeFileSync(path.join(out,'data/productos.json'),JSON.stringify(products));
-fs.writeFileSync(path.join(out,'data/productos.js'),'window.PRODUCTOS = '+JSON.stringify(products).replace(/</g,'\\u003c')+';\n');
+const products = JSON.parse(fs.readFileSync(path.join(out,'data/productos.json'),'utf8'));
+if(products.some(p=>Object.hasOwn(p,'precio_bm')))throw Error('Reference price must not be published');
 for (const p of products) {
   if (!fs.existsSync(path.join(out,'p-'+encodeURIComponent(p.sku)+'.html'))) throw new Error('Missing product page '+p.sku);
   for (const im of p.imagenes) if (!fs.existsSync(path.join(out,im))) throw new Error('Missing product asset '+im);
