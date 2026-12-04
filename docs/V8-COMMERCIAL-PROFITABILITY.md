@@ -41,3 +41,7 @@ Solo diseño y consulta read-only. No se desplegó SQL/UI nueva ni se calculó m
 ## Ayuda contextual
 
 Requisito obligatorio: cada costo, precio, impuesto, comisión y margen debe tener un icono ? con instrucción breve contextual (hover, teclado, tap). Véase [diccionario V8](V8-FINANCIAL-FIELD-HELP.md) y candidato de componente en admin. No utilizar valores históricos como datos actuales.
+
+## Decisión posterior: costeo simple únicamente
+
+Usuario solicita solo costo unitario puesto en Chile, CLP, con tratamiento de IVA explícito y fuente/estado; no formularios de importación, EXW, FX, lote o prorrateo en esta versión. Diccionario avanzado conservado como referencia histórica, no funcionalidad activa. Los costos variables por canal se mantienen en el alcance. No reinterpretar automáticamente el cost_clp legado. Módulo financiero y persistencia nuevos siguen pendientes.

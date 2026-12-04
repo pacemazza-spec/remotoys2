@@ -58,3 +58,5 @@ No editar documentos históricos para fingir que un estado posterior existía an
 
 - [Rentabilidad multicanal](V8-COMMERCIAL-PROFITABILITY.md)
 - [Ayudas contextuales y diccionario de campos](V8-FINANCIAL-FIELD-HELP.md)
+
+- [Checkout simplificado](V8-CHECKOUT-SIMPLIFIED.md)

@@ -64,3 +64,7 @@ Cada campo económico editable y KPI calculado debe tener un signo ? discreto co
 ## QA
 
 El candidato incorpora ayuda a costo de adquisición, precio, despacho cobrado, tarifa, umbral envío gratis, tramo de peso y descuento en formularios existentes; catálogo de ayudas para los futuros campos V8, sin alterar cálculo, schema ni datos. Validar hover/focus/tap/Escape, inputs y submit, scroll del diálogo, 390/320, y regresión de pedidos/productos. El cambio no implica que V8 financiero ya esté implementado.
+
+## Decisión de alcance
+
+Costeo simple únicamente para V8 inicial: costo unitario puesto Chile, tratamiento de IVA, fuente/estado. Las definiciones de importación detallada quedan como referencia para una fase posterior; no mostrar estos campos ni modo avanzado ahora. No introducir supuestos históricos como valores reales.
