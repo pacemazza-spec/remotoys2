@@ -1,0 +1,3 @@
+# V7.6 — Media and revision history
+
+Shared existing private banner bucket (soft cap 60 files, max 2 MB WebP each), reuse from categories and homepage, owner/admin AAL2 upload and listing; signed public access only when referenced by active category or published homepage. Previous homepage publications are recovered as drafts with version checks; original layout available as version 0. No deletion or arbitrary URLs, no new provider, no category or product version history. Old signed URLs may remain usable until their expiry. Validate actual authenticated uploads manually; browser fixture and SQL are regression evidence, not actual image upload. Library covers marketing banners, not all product images. Actual media objects are never stored in GitHub.

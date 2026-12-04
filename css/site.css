@@ -489,3 +489,23 @@ body{background:var(--rt-paper);color:var(--rt-ink)}
 .product-page .floatwa,.checkout-page .floatwa{display:none}
 }
 @media(max-width:359px){.product .product-links{flex-direction:row;flex-wrap:wrap}.product .product-actions .compare-btn{min-width:40px}}
+
+/* V7.7 — restrained retail presentation, mobile purchase hierarchy. */
+:root{--rt-ink:#242424;--rt-rule:#dedbd4}
+.detail .gallery-main{position:relative}
+.detail .photo-count{position:absolute;top:12px;left:12px;font-size:.73rem;line-height:1;padding:7px 9px;background:#fff;color:#383530;border:1px solid #dedbd4;border-radius:3px;font-variant-numeric:tabular-nums}
+.detail .thumbs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:9px;padding:8px 1px 12px}
+.detail .thumbs .thumb{flex:0 0 76px;min-height:58px;scroll-snap-align:start;border-radius:3px;background:#fff}
+.detail .thumbs .thumb.active{outline:2px solid #82500f;outline-offset:-2px}
+.detail-price-block{padding:15px 0 12px;margin:9px 0;border-block:1px solid var(--rt-rule)}
+.detail-price-block .price{margin:0}
+.detail-price-block .stock-status{margin:5px 0 0}
+.detail-highlight{font-weight:600;color:#39352e;font-size:1rem;line-height:1.5}
+.detail-description{margin-top:22px;border-top:1px solid var(--rt-rule);padding-top:15px}
+.detail-description h2{font-size:1rem;font-weight:650;margin:0 0 8px}
+.detail-description p{font-size:.9rem;color:#5d594f;line-height:1.65;margin:0}
+.detail .specs .panel{border-radius:3px;box-shadow:none}
+.collection-index .category-grid .collection-entry:focus-visible,.detail .thumb:focus-visible,.detail .zoom-trigger:focus-visible{outline:2px solid #82500f;outline-offset:3px}
+.campaign-hero .custom-banner img{object-fit:contain}
+@media(max-width:760px){.detail .thumbs .thumb{flex-basis:62px;min-height:52px}.detail .photo-count{top:8px;left:8px}.detail-price-block{margin:5px 0;padding:12px 0 10px}.detail-copy .detail-highlight{font-size:.9rem}.detail-description{margin-top:17px}.detail-copy .actions{gap:8px}.detail-description p{font-size:.87rem}}
+@media(prefers-reduced-motion:reduce){.detail .thumbs{scroll-behavior:auto}}

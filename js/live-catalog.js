@@ -49,6 +49,7 @@
  if(Number.isInteger(v.hero_photo)&&v.hero_photo>=0&&v.hero_photo<12)out.hero_photo=v.hero_photo;
  if(Array.isArray(v.featured_skus)&&v.featured_skus.length<=12&&v.featured_skus.every(x=>typeof x==='string'&&x.length<=64))out.featured_skus=v.featured_skus;
  if(Array.isArray(v.sections)&&v.sections.length<=5&&new Set(v.sections).size===v.sections.length&&v.sections.every(x=>['categories','campaign','budget','featured','assistance'].includes(x)))out.sections=v.sections;
+ if(typeof v.hero_banner==='string'&&/^CB-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]webp$/.test(v.hero_banner)&&typeof v.hero_banner_alt==='string'&&v.hero_banner_alt.length<=160){try{const result=await json('/storage/v1/object/sign/rt-category-banners',{signal:AbortSignal.timeout(1400),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paths:[v.hero_banner],expiresIn:3600})});const e=result.find(x=>x.path===v.hero_banner),signed=e?.signedURL||e?.signedUrl;if(typeof signed==='string'){const u=new URL(signed.startsWith('/object/sign/')?'/storage/v1'+signed:signed,origin);if(u.origin===origin&&u.pathname==='/storage/v1/object/sign/rt-category-banners/'+v.hero_banner&&u.searchParams.has('token')){out.hero_banner_url=u.href;out.hero_banner_alt=v.hero_banner_alt}}}catch{}}
  return out;
  }
  async function quote(params){
@@ -57,5 +58,6 @@
  if(q.billable_kg!==undefined&&q.billable_kg!==null&&(!Number.isFinite(q.billable_kg)||q.billable_kg<=0))throw Error('invalid weight');
  return q;
  }
- window.RTLiveCatalog=Object.freeze({load,validate,loadCategories,loadHome,quote});
+ async function submitRequest(params){const r=await json('/rest/v1/rpc/rt_submit_web_request',{signal:AbortSignal.timeout(1600),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)});return r===params.p_id?r:null}
+ window.RTLiveCatalog=Object.freeze({load,validate,loadCategories,loadHome,quote,submitRequest});
 })();
