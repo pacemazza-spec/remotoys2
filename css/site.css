@@ -421,3 +421,6 @@ body{background:var(--rt-paper);color:var(--rt-ink)}
 .category-banner-image{background:#fff;min-width:0;display:grid;place-items:center;min-height:250px}
 .category-banner-image img{display:block;width:100%;height:100%;max-height:330px;object-fit:contain}
 @media(max-width:760px){.category-head{grid-template-columns:minmax(0,1fr);gap:0;min-height:0;margin:10px 0 18px}.category-banner-copy{padding:20px}.category-banner-image{min-height:0;max-height:210px}.category-banner-image img{max-height:210px}}
+
+/* V7.3 checkout: commercial quote is explicit and keyboard accessible. */
+#quote-order{min-height:44px}#quote-result{margin:0;line-height:1.5}.totals .total-line{font-variant-numeric:tabular-nums}
