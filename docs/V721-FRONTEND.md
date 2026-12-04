@@ -1,0 +1,3 @@
+# V7.2.1 — Frontend category and mobile polish
+
+Replaces tall category rows and unequal secondary links with one compact photographic directory (all active categories), using actual catalog photographs or configured category banners. SVG arrows replace emoji-prone diagonal glyphs. Mobile menu lists active categories and supports Escape with focus restoration. Product cards emphasize photo, SKU, name, price and availability, preserving quick view and comparison. Floating WhatsApp button is removed on mobile detail and checkout to avoid covering buying controls; existing inline WhatsApp links remain. No new dependencies or backend changes. Real Safari manual review is still required. No changes to the original product assets or stock.
