@@ -7,10 +7,11 @@ const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','
 const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!f.startsWith(root+path.sep)&&f!==root)throw Error();if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)}catch{res.writeHead(404);res.end()}});
 (async()=>{let browser;try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';browser=await chromium.launch();const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- let data=rows,offline=false;const banner='CB-11111111-1111-4111-8111-111111111111.webp';
+ let data=rows,offline=false;let homeContent={};const banner='CB-11111111-1111-4111-8111-111111111111.webp';
  await page.route('https://coydlvqpjqoefzktuskj.supabase.co/**',async r=>{
   const u=new URL(r.request().url()),h={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};
   if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:h});
+  if(u.pathname.endsWith('/rt_storefront_home'))return r.fulfill({status:200,contentType:'application/json',headers:h,body:JSON.stringify(homeContent)});
   if(u.pathname.endsWith('/rt_storefront_categories'))return r.fulfill({status:200,contentType:'application/json',headers:h,body:JSON.stringify([{name:newP.categoria,title:'Categoría editorial fixture',description:'Texto comercial fixture',alt:'Banner fixture',sort:0,banner}])});
   if(u.pathname==='/storage/v1/object/sign/rt-category-banners')return r.fulfill({status:200,contentType:'application/json',headers:h,body:JSON.stringify([{path:banner,signedURL:'/object/sign/rt-category-banners/'+banner+'?token=fixture'}])});
   if(u.pathname.includes('/object/sign/rt-category-banners/'))return r.fulfill({status:200,contentType:'image/webp',headers:h,body:fs.readFileSync(p.imagenes[0])});
@@ -19,6 +20,9 @@ const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decod
   if(u.pathname.includes('/object/sign/rt-catalog-drafts/'))return r.fulfill({status:200,contentType:'image/webp',headers:h,body:fs.readFileSync(p.imagenes[0])});
   return r.abort();
  });
+ homeContent={title:'Portada administrada fixture',lead:'Texto de campaña fixture',cta:'Ver modelos',hero_sku:newP.sku,hero_photo:0,featured_skus:[newP.sku],sections:['featured','categories']};
+ await page.goto(base+'index.html');await page.locator('.editorial-copy h1').waitFor();assert.equal(await page.locator('.editorial-copy h1').innerText(),'Portada administrada fixture');assert.equal(await page.locator('.editorial-feature').count(),0);assert.equal(await page.locator('.budget-strip').count(),0);assert.equal(await page.locator('.collection-index').count(),1);assert.equal(await page.locator('main > .section').first().locator('h2').innerText(),'Modelos destacados');assert.equal(await page.locator('main > .section').first().locator('.product').count(),1);
+ homeContent={};
  await page.goto(base+'catalogo.html');await page.locator('#results .product').first().waitFor();assert.equal(await page.locator('#results .product').count(),3);
  assert.equal(await page.locator('#filter-details').evaluate(x=>x.open),false);
  await page.locator('#filter-details summary').click();await page.locator('#stock-filter').selectOption('available');assert.equal(await page.locator('#results .product').count(),1);assert.ok(page.url().includes('stock=available'));assert.equal(await page.locator('[data-clear-filter=stock]').count(),1);
