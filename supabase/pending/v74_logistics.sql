@@ -45,7 +45,7 @@ begin
   if not has_dims and not (x ?| array['stock','price_clp','cost_clp']) then raise exception 'empty SKU update';end if;
   if has_dims then
    foreach k in array array['weight_kg','height_cm','width_cm','length_cm'] loop
-    if jsonb_typeof(x->k) is distinct from 'number' or coalesce(x->>k,'') !~ '^[0-9]+([.][0-9]{1,3})?$' or (x->>k)::numeric<=0 or (x->>k)::numeric>case when k='weight_kg' then 1000 else 300 end then raise exception 'invalid package dimensions: %',p.sku;end if;
+    if jsonb_typeof(x->k) is distinct from 'number' or coalesce(x->>k,'') !~ '^[0-9]+([.][0-9]{1,3})?$' or (x->>k)::numeric<=0 or (x->>k)::numeric>(case when k='weight_kg' then 1000 else 300 end) then raise exception 'invalid package dimensions: %',p.sku;end if;
    end loop;
    select * into l from rt_private.sku_logistics where sku=p.sku for update;
    if not (x ? 'logistics_version') or l.updated_at is distinct from (x->>'logistics_version')::timestamptz then raise exception 'stale logistics: %',p.sku;end if;
