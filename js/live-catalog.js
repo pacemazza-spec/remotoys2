@@ -51,5 +51,10 @@
  if(Array.isArray(v.sections)&&v.sections.length<=5&&new Set(v.sections).size===v.sections.length&&v.sections.every(x=>['categories','campaign','budget','featured','assistance'].includes(x)))out.sections=v.sections;
  return out;
  }
- window.RTLiveCatalog=Object.freeze({load,validate,loadCategories,loadHome});
+ async function quote(params){
+ const q=await json('/rest/v1/rpc/rt_commercial_quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)});
+ if(!q||!Number.isSafeInteger(q.subtotal)||q.subtotal<=0||!Number.isSafeInteger(q.discount)||q.discount<0||q.discount>q.subtotal||!['none','applied','invalid'].includes(q.discount_status)||(q.shipping!==null&&(!Number.isSafeInteger(q.shipping)||q.shipping<0))||(q.shipping===null?q.total!==null:q.total!==q.subtotal-q.discount+q.shipping))throw Error('invalid quote');
+ return q;
+ }
+ window.RTLiveCatalog=Object.freeze({load,validate,loadCategories,loadHome,quote});
 })();
