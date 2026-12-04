@@ -1,0 +1,12 @@
+'use strict';
+(()=>{
+ const format='remotoys-encrypted-backup-v1',iterations=600000,maxBytes=8*1024*1024,enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
+ const cryptoAPI=()=>{if(!globalThis.crypto?.subtle)throw Error('Web Crypto unavailable');return globalThis.crypto};
+ const b64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(s)};
+ const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ function validate(p){if(!p||p.format!=='remotoys-operational-v1'||typeof p.generated_at!=='string'||!p.tables||typeof p.tables!=='object'||!Array.isArray(p.tables.products)||!Array.isArray(p.tables.orders)||!Object.values(p.tables).every(Array.isArray))throw Error('invalid backup');return p}
+ async function key(secret,salt){if(typeof secret!=='string'||secret.length<16||secret.length>256)throw Error('passphrase length');const c=cryptoAPI(),base=await c.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveKey']);return c.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+ async function encrypt(snapshot,secret){validate(snapshot);const bytes=enc.encode(JSON.stringify(snapshot));if(bytes.length>maxBytes)throw Error('too large');const c=cryptoAPI(),salt=c.getRandomValues(new Uint8Array(16)),iv=c.getRandomValues(new Uint8Array(12)),k=await key(secret,salt);const ciphertext=new Uint8Array(await c.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(format)},k,bytes));return JSON.stringify({format,iterations,salt:b64(salt),iv:b64(iv),ciphertext:b64(ciphertext)})}
+ async function decrypt(file,secret){if(typeof file!=='string'||file.length>12*1024*1024)throw Error('invalid file');const v=JSON.parse(file);if(v.format!==format||v.iterations!==iterations||!['salt','iv','ciphertext'].every(k=>typeof v[k]==='string'))throw Error('invalid format');const salt=from64(v.salt),iv=from64(v.iv),bytes=from64(v.ciphertext);if(salt.length!==16||iv.length!==12||bytes.length<16||bytes.length>maxBytes+16)throw Error('invalid size');const k=await key(secret,salt),plain=await cryptoAPI().subtle.decrypt({name:'AES-GCM',iv,additionalData:enc.encode(format)},k,bytes);return validate(JSON.parse(dec.decode(plain)))}
+ const api=Object.freeze({encrypt,decrypt});if(typeof module!=='undefined'&&module.exports)module.exports=api;else globalThis.RTBackup=api;
+})();

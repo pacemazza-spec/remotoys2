@@ -76,8 +76,11 @@ jobs:
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-v76-media.sql
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f supabase/pending/v78_web_requests.sql
           psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-v78-requests.sql
+          psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f supabase/pending/v79_operational_backup.sql
+          psql -h localhost -U postgres -d remotoys_test -v ON_ERROR_STOP=1 -f tests/backoffice-v79-backup.sql
       - run: node --check admin/admin.js
       - run: node tests/sku-import.cjs
+      - run: node tests/backup.cjs
       - run: node --check admin/catalog-review.js
       - run: node tests/catalog-review.cjs
       - run: node tests/publication-package.cjs

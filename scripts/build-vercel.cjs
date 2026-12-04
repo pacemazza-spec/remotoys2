@@ -13,7 +13,7 @@ if (configured) {
   }
   publicBase = url.origin + '/';
 }
-const indexable = Boolean(configured && process.env.VERCEL_ENV === 'production');
+const indexable = process.env.VERCEL_ENV === 'production' && publicBase === 'https://remotoys.cl/';
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const copy = (name) => {
@@ -24,13 +24,13 @@ const copy = (name) => {
 };
 const pages = fs.readdirSync(root).filter(n => /^(?:index|catalogo|producto|carrito|checkout|comparador|nosotros|contacto|privacidad|404|p-[A-Za-z0-9.-]+|categoria-[a-z0-9-]+)\.html$/.test(n));
 for (const n of pages) copy(n);
-for (const n of ['css/site.css','js/site.js','js/live-catalog.js','js/motion.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/product-placeholder.svg','assets/logo-dark.png','assets/favicon-64.png','assets/campana/hero-remotoys.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/catalog-review.js','admin/sku-import.js','admin/config.js','sitemap.xml']) copy(n);
+for (const n of ['css/site.css','js/site.js','js/live-catalog.js','js/motion.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/product-placeholder.svg','assets/logo-dark.png','assets/favicon-64.png','assets/campana/hero-remotoys.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/catalog-review.js','admin/sku-import.js','admin/backup.js','admin/config.js','sitemap.xml']) copy(n);
 // Vercel may serve the directory index at /admin without a trailing slash.
 // Anchor same-origin admin dependencies to the deployment root. The source
 // HTML stays portable for GitHub Pages and local development.
 const adminFile=path.join(out,'admin/index.html');
 let adminHtml=fs.readFileSync(adminFile,'utf8');
-for(const asset of ['admin.css','config.js','catalog-review.js','sku-import.js','admin.js']){
+for(const asset of ['admin.css','config.js','catalog-review.js','sku-import.js','backup.js','admin.js']){
  const attribute=asset.endsWith('.css')?'href':'src';
  const prefix=attribute+'="'+asset+'?';
  if(!adminHtml.includes(prefix))throw Error('Admin dependency missing: '+asset);
@@ -51,9 +51,9 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
     content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
-    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.8"></script><script src="js/live-catalog.js?v=7.8"></script>'+m.replace(/\?v=[^"]+/, '?v=7.8'));
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=7.9"></script>'+m.replace(/\?v=[^"]+/, '?v=7.9'));
   }
-  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=7.8');
+  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=7.9');
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
   if (n.endsWith('.html') && (!indexable || /^(?:carrito|checkout|comparador|producto|404)\.html$/.test(n))) {
     content = content.replace(/<meta name="robots"[^>]*>/gi,'');
@@ -62,7 +62,10 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   fs.writeFileSync(file,content);
 }
 fs.writeFileSync(path.join(out,'robots.txt'),indexable?'User-agent: *\nDisallow: /admin/\nSitemap: '+publicBase+'sitemap.xml\n':'User-agent: *\nDisallow: /\n');
-const products = JSON.parse(fs.readFileSync(path.join(out,'data/productos.json'),'utf8'));
+const products = JSON.parse(fs.readFileSync(path.join(out,'data/productos.json'),'utf8')).map(({precio_bm,...p})=>p);
+// Keep supplier/reference price out of hosted public assets; Git history is not rewritten.
+fs.writeFileSync(path.join(out,'data/productos.json'),JSON.stringify(products));
+fs.writeFileSync(path.join(out,'data/productos.js'),'window.PRODUCTOS = '+JSON.stringify(products).replace(/</g,'\\u003c')+';\n');
 for (const p of products) {
   if (!fs.existsSync(path.join(out,'p-'+encodeURIComponent(p.sku)+'.html'))) throw new Error('Missing product page '+p.sku);
   for (const im of p.imagenes) if (!fs.existsSync(path.join(out,im))) throw new Error('Missing product asset '+im);
