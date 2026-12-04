@@ -1,0 +1,3 @@
+# V7.1 — Category content (candidate)
+
+Structured category title, description, order, visibility and independently uploaded WebP banner; existing product photography as fallback. Owner and operating admin with MFA only. Active category metadata read through allowlisted RPC; private bucket with per-file size limit, 60-object soft cap, public read only for active category references. No arbitrary HTML/JS. Empty categories remain out of storefront navigation until they have active products. Separate desktop/mobile crop, preview, SEO metadata and stable immutable slug remain next increments. A failed save can leave an unused private object, so cleanup is required before scaling. Not yet applied to hosted database.

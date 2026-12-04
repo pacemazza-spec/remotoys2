@@ -12,7 +12,7 @@
   });
  }
  async function json(path,options={}){
-  const res=await fetch(origin+path,{...options,headers:{...headers,...options.headers},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(4500)});
+  const res=await fetch(origin+path,{...options,headers:{...headers,...options.headers},cache:'no-store',credentials:'omit',redirect:'error',signal:options.signal||AbortSignal.timeout(4500)});
   if(!res.ok)throw Error('catalog unavailable');return res.json();
  }
  async function load({images=true}={}){
@@ -30,5 +30,17 @@
   }catch{}
   return rows.map(p=>({...p,imagenes:p.imagenes.map(x=>staged.test(x)?urls.get(x.slice(17))||'assets/product-placeholder.svg':x)}));
  }
- window.RTLiveCatalog=Object.freeze({load,validate});
+ async function loadCategories(){
+  const rows=await json('/rest/v1/rpc/rt_storefront_categories',{signal:AbortSignal.timeout(1800)});
+  const pattern=/^CB-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]webp$/;
+  if(!Array.isArray(rows)||rows.length>300)throw Error('invalid categories');
+  const cats=rows.map(r=>{if(!r||!['name','title','description','alt'].every(k=>typeof r[k]==='string')||!Number.isInteger(r.sort)||(r.banner!==null&&!pattern.test(r.banner)))throw Error('invalid category');return {name:r.name,title:r.title,description:r.description,alt:r.alt,sort:r.sort,banner:r.banner}});
+  const paths=[...new Set(cats.map(c=>c.banner).filter(Boolean))],urls=new Map();
+  if(paths.length)try{
+   const result=await json('/storage/v1/object/sign/rt-category-banners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paths,expiresIn:3600})});
+   for(const e of Array.isArray(result)?result:[]){const signed=e.signedURL||e.signedUrl;if(!paths.includes(e.path)||typeof signed!=='string')continue;const u=new URL(signed.startsWith('/object/sign/')?'/storage/v1'+signed:signed,origin);if(u.origin===origin&&u.pathname==='/storage/v1/object/sign/rt-category-banners/'+e.path&&u.searchParams.has('token'))urls.set(e.path,u.href)}
+  }catch{}
+  return cats.map(c=>({...c,banner:urls.get(c.banner)||null}));
+ }
+ window.RTLiveCatalog=Object.freeze({load,validate,loadCategories});
 })();
