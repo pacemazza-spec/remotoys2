@@ -1,0 +1,3 @@
+# Shared cart links
+
+Generic capability for carrito.html?items=SKU:quantity,SKU:quantity. Validates active catalog, quantity 1–99, duplicates, 50 distinct SKU max, 4096 chars max, rejects invalid/retired/sold-out lines atomically; no arbitrary price or customer data in URL. Empty cart loads directly; differing existing cart requires explicit replacement confirmation. Removes query after resolution; failed catalog refresh leaves query for retry. No checkout submission, reservation or payment until normal flow. Pricing remains live catalog plus authorized discount mechanisms. Tests added to storefront workflow. No real customer order stored in repository. Production release only after successful regression checks.
