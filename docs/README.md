@@ -64,3 +64,5 @@ No editar documentos históricos para fingir que un estado posterior existía an
 - [SEO, GEO y guías de compra V8.2/V8.3](V82-SEARCH-DISCOVERY.md)
 
 - [Catálogo para agentes y asistente de regalos V8.4/V8.5](V84-V85-AGENT-DISCOVERY.md)
+
+- [Portal mayorista B2B v1](B2B-PORTAL-V1.md)

@@ -51,6 +51,19 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/mayoristas/acceso.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }

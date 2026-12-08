@@ -24,7 +24,7 @@ const copy = (name) => {
 };
 const pages = fs.readdirSync(root).filter(n => /^(?:index|catalogo|producto|carrito|checkout|comparador|nosotros|contacto|privacidad|404|p-[A-Za-z0-9.-]+|categoria-[a-z0-9-]+)\.html$/.test(n));
 for (const n of pages) copy(n);
-for (const n of ['css/site.css','js/site.js','js/live-catalog.js','js/motion.js','js/gift-engine.js','js/gift-assistant.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/product-placeholder.svg','assets/logo-dark.png','assets/favicon-64.png','assets/campana/hero-remotoys.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/catalog-review.js','admin/sku-import.js','admin/backup.js','admin/config.js','sitemap.xml']) copy(n);
+for (const n of ['css/site.css','js/site.js','js/live-catalog.js','js/motion.js','js/gift-engine.js','js/gift-assistant.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/product-placeholder.svg','assets/logo-dark.png','assets/favicon-64.png','assets/campana/hero-remotoys.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/catalog-review.js','admin/sku-import.js','admin/backup.js','admin/config.js','sitemap.xml','mayoristas/index.html','mayoristas/acceso.html','mayoristas/portal.js']) copy(n);
 // Vercel may serve the directory index at /admin without a trailing slash.
 // Anchor same-origin admin dependencies to the deployment root. The source
 // HTML stays portable for GitHub Pages and local development.
@@ -51,10 +51,10 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
     content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
-    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=7.9"></script>'+m.replace(/\?v=[^"]+/, '?v=8.5-gift'));
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=7.9"></script>'+m.replace(/\?v=[^"]+/, '?v=b2b1'));
   }
   if(n.endsWith('.html')&&content.includes('js/site.js?'))content=content.replace('<head>','<head><meta name="remotoys-guides" content="true">');
-  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=8.5-gift');
+  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=b2b1');
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
   if (n.endsWith('.html') && (!indexable || /^(?:carrito|checkout|comparador|producto|404)\.html$/.test(n))) {
     content = content.replace(/<meta name="robots"[^>]*>/gi,'');
@@ -71,4 +71,13 @@ for (const p of products) {
 }
 require('./build-discovery.cjs').writeDiscovery({out,publicBase,indexable,products});
 require('./build-agent-discovery.cjs').writeAgentDiscovery({out,publicBase,indexable,products,liveStorefront});
+const landing=path.join(out,'mayoristas/index.html');
+let wholesale=fs.readFileSync(landing,'utf8').replace('https://remotoys.cl/mayoristas/',publicBase+'mayoristas/');
+if(!indexable)wholesale=wholesale.replace('<head>','<head><meta name="robots" content="noindex,nofollow">');
+fs.writeFileSync(landing,wholesale);
+const mapFile=path.join(out,'sitemap.xml');
+fs.writeFileSync(mapFile,fs.readFileSync(mapFile,'utf8').replace('</urlset>','<url><loc>'+publicBase+'mayoristas/</loc></url>\n</urlset>'));
+if(indexable)fs.appendFileSync(path.join(out,'llms.txt'),'\n## Venta mayorista\n- [Mayoristas]('+publicBase+'mayoristas/): acceso comercial aprobado; lista privada, 10 unidades combinables, IVA incluido.\n');
+const homeFile=path.join(out,'index.html');
+fs.writeFileSync(homeFile,fs.readFileSync(homeFile,'utf8').replace('</main>','<p class="b2b-public-link"><a href="mayoristas/">¿Compras para tu negocio? Venta mayorista →</a></p></main>'));
 console.log('Vercel output: '+pages.length+' storefront pages, '+products.length+' products, admin shell. Indexable: '+indexable);
