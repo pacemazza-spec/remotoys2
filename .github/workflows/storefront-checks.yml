@@ -29,6 +29,7 @@ jobs:
       - run: node tests/product-video.cjs
       - run: node tests/discovery.cjs
       - run: node tests/agent-discovery.cjs
+      - run: node tests/b2b-build.cjs
       - run: node tests/publication-candidate.cjs
       - run: node --check js/live-catalog.js
       - run: node tests/live-storefront.cjs

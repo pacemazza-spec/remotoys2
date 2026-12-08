@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+const env={...process.env,VERCEL_ENV:'production'};delete env.REMOTOYS_SITE_URL;
+cp.execFileSync(process.execPath,['scripts/build-vercel.cjs'],{env,stdio:'inherit'});
+const read=p=>fs.readFileSync('dist/'+p,'utf8');
+assert.match(read('sitemap.xml'),/https:\/\/remotoys\.cl\/mayoristas\//);
+assert.doesNotMatch(read('sitemap.xml'),/mayoristas\/acceso/);
+assert.match(read('mayoristas/acceso.html'),/noindex,nofollow/);
+assert.doesNotMatch(read('mayoristas/index.html'),/name="robots" content="noindex/);
+assert.match(read('mayoristas/index.html'),/10 unidades/);
+assert.match(read('mayoristas/acceso.html'),/id="b2b-workspace" hidden/);
+assert.ok(!fs.existsSync('dist/supabase'));
+assert.ok(JSON.parse(read('catalogo-agentes.json')).products.every(p=>!Object.hasOwn(p,'gross_clp')&&!Object.hasOwn(p,'bm_reference_clp')));
+assert.match(read('admin/index.html'),/data-view="wholesale"/);
+cp.execFileSync(process.execPath,['--check','mayoristas/portal.js']);
+cp.execFileSync(process.execPath,['--check','admin/admin.js']);
+console.log('PASS: public B2B landing, private noindex, isolated data and valid JavaScript.');
