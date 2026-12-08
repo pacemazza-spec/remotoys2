@@ -40,11 +40,11 @@ select set_config('request.jwt.claim.sub','90000000-0000-0000-0000-000000000002'
 do $$begin if public.rt_b2b_catalog()->>'customer_name'<>'Fixture B' then raise exception 'account isolation';end if;end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 select set_config('request.jwt.claims','{"aal":"aal2"}',true);
-do $declare retail integer;begin
+do $$declare retail integer;begin
  select price_clp into retail from public.rt_products where sku='BC1043';
  begin perform public.rt_b2b_set_price('BC1043',retail,1);raise exception 'equal price allowed';exception when raise_exception then if sqlerrm<>'wholesale must be below retail' then raise;end if;end;
  begin perform public.rt_b2b_set_price('BC1043',retail+1,1);raise exception 'higher price allowed';exception when raise_exception then if sqlerrm<>'wholesale must be below retail' then raise;end if;end;
-end$;
+end$$;
 select public.rt_b2b_set_price('BC1043',12000,1);
 select public.rt_b2b_revoke_member('90000000-0000-0000-0000-000000000001');
 select set_config('request.jwt.claim.sub','90000000-0000-0000-0000-000000000001',true);
