@@ -1,5 +1,5 @@
 -- B2B foundation. Data values stay in the private import staging, never in Git.
--- Fixed commercial policy: CLP gross (VAT included), 10 mixed units, no BM price activation.
+-- Fixed commercial policy: CLP gross (VAT included), 10 mixed units, one approved price per SKU; Remotoys first, BM fallback only at initial import.
 create table rt_private.b2b_config (
  singleton boolean primary key default true check(singleton),
  version bigint not null default 1 check(version>0),
@@ -9,7 +9,7 @@ insert into rt_private.b2b_config(singleton) values(true);
 create table rt_private.b2b_prices (
  sku text primary key references public.rt_products(sku),
  gross_clp integer not null check(gross_clp between 1 and 100000000),
- source text not null check(source in ('remotoys_catalog','manual')),
+ source text not null check(source in ('remotoys_catalog','bm_catalog_import','manual')),
  active boolean not null default true,
  updated_at timestamptz not null default now()
 );
@@ -32,10 +32,19 @@ do $$declare t text;begin
  end loop;
 end$$;
 update rt_private.wholesale_price_imports set tax_basis='gross' where source_catalog='remotoys_2026_v0_10';
+-- Keep the original BM rows historical; copy only the unmatched values into the approved list.
+-- The new list's IVA treatment is a Remotoys policy, not a claim about the original BM PDF.
+with preferred as (
+ select distinct on (w.sku) w.sku,w.listed_price_clp,w.source_catalog
+ from rt_private.wholesale_price_imports w
+ where (w.source_catalog='remotoys_2026_v0_10' and w.price_role='proposed_wholesale_sale')
+ or (w.source_catalog='bm_2025' and w.price_role='historical_reference')
+ order by w.sku,case when w.source_catalog='remotoys_2026_v0_10' then 0 else 1 end
+)
 insert into rt_private.b2b_prices(sku,gross_clp,source)
-select w.sku,w.listed_price_clp,'remotoys_catalog' from rt_private.wholesale_price_imports w
-join public.rt_products p on p.sku=w.sku and p.active
-where w.source_catalog='remotoys_2026_v0_10' and w.price_role='proposed_wholesale_sale' and w.tax_basis='gross'
+select w.sku,w.listed_price_clp,case when w.source_catalog='remotoys_2026_v0_10' then 'remotoys_catalog' else 'bm_catalog_import' end
+from preferred w join public.rt_products p on p.sku=w.sku and p.active
+where w.listed_price_clp>0 and w.listed_price_clp<p.price_clp
 and not exists(select 1 from public.rt_retired_skus r where upper(r.sku)=upper(w.sku));
 -- Private helper: returns only sale fields; never exposed to client roles directly.
 create function rt_private.b2b_visible_products()
@@ -46,7 +55,7 @@ language sql stable security invoker set search_path='' as $$
  case when i.sku is null then 'unknown' when i.on_hand-i.reserved>0 then 'available' else 'sold_out' end
  from rt_private.b2b_prices b join public.rt_products p on p.sku=b.sku
  join public.rt_categories c on c.id=p.category_id left join public.rt_inventory i on i.sku=p.sku
- where b.active and p.active and c.active and not exists(select 1 from public.rt_retired_skus r where upper(r.sku)=upper(p.sku))
+ where b.active and p.active and c.active and b.gross_clp<p.price_clp and not exists(select 1 from public.rt_retired_skus r where upper(r.sku)=upper(p.sku))
 $$;
 revoke all on function rt_private.b2b_visible_products() from public,anon,authenticated;
 create function rt_private.b2b_customer() returns uuid language plpgsql stable security invoker set search_path='' as $$
@@ -96,7 +105,7 @@ create function rt_private.b2b_admin_state() returns jsonb language plpgsql stab
 begin
  perform rt_private.require_team_owner();
  return jsonb_build_object('version',(select version from rt_private.b2b_config where singleton),
- 'prices',coalesce((select jsonb_agg(jsonb_build_object('sku',p.sku,'name',p.name,'retail_clp',p.price_clp,'gross_clp',case when b.active then b.gross_clp end,'bm_reference_clp',w.listed_price_clp) order by p.sku)
+ 'prices',coalesce((select jsonb_agg(jsonb_build_object('sku',p.sku,'name',p.name,'retail_clp',p.price_clp,'gross_clp',case when b.active then b.gross_clp end,'bm_reference_clp',w.listed_price_clp,'price_issue',case when b.active and b.gross_clp>=p.price_clp then 'not_below_retail' when b.sku is null or not b.active then 'missing' else null end) order by p.sku)
  from public.rt_products p left join rt_private.b2b_prices b on b.sku=p.sku left join rt_private.wholesale_price_imports w on w.sku=p.sku and w.source_catalog='bm_2025' where p.active and not exists(select 1 from public.rt_retired_skus r where upper(r.sku)=upper(p.sku))),'[]'::jsonb),
  'customers',coalesce((select jsonb_agg(jsonb_build_object('id',id,'name',name) order by name,id) from public.rt_customers where active),'[]'::jsonb),
  'members',coalesce((select jsonb_agg(jsonb_build_object('user_id',m.user_id,'customer_id',m.customer_id,'customer_name',c.name,'email',u.email,'active',m.active and c.active) order by c.name,u.email) from rt_private.b2b_members m join public.rt_customers c on c.id=m.customer_id join auth.users u on u.id=m.user_id),'[]'::jsonb));
@@ -109,6 +118,7 @@ begin
  if p_expected_version is distinct from v then raise exception 'price list changed';end if;
  if p_sku is null or not exists(select 1 from public.rt_products p join public.rt_categories c on c.id=p.category_id where p.sku=p_sku and p.active and c.active and not exists(select 1 from public.rt_retired_skus r where upper(r.sku)=upper(p.sku))) then raise exception 'invalid sku';end if;
  if p_gross_clp is not null and p_gross_clp not between 1 and 100000000 then raise exception 'invalid price';end if;
+ if p_gross_clp is not null and not exists(select 1 from public.rt_products where sku=p_sku and price_clp>p_gross_clp) then raise exception 'wholesale must be below retail';end if;
  select gross_clp into old_price from rt_private.b2b_prices where sku=p_sku and active;
  if old_price is not distinct from p_gross_clp then return v;end if;
  if p_gross_clp is null then update rt_private.b2b_prices set active=false,updated_at=now() where sku=p_sku;
