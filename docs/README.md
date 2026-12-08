@@ -60,3 +60,5 @@ No editar documentos históricos para fingir que un estado posterior existía an
 - [Ayudas contextuales y diccionario de campos](V8-FINANCIAL-FIELD-HELP.md)
 
 - [Checkout simplificado](V8-CHECKOUT-SIMPLIFIED.md)
+
+- [SEO, GEO y guías de compra V8.2/V8.3](V82-SEARCH-DISCOVERY.md)

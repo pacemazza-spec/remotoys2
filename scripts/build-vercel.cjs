@@ -51,9 +51,10 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
     content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
-    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=7.9"></script>'+m.replace(/\?v=[^"]+/, '?v=8.1-media1'));
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=7.9"></script>'+m.replace(/\?v=[^"]+/, '?v=8.2-discovery'));
   }
-  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=8.1-media1');
+  if(n.endsWith('.html')&&content.includes('js/site.js?'))content=content.replace('<head>','<head><meta name="remotoys-guides" content="true">');
+  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=8.2-discovery');
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
   if (n.endsWith('.html') && (!indexable || /^(?:carrito|checkout|comparador|producto|404)\.html$/.test(n))) {
     content = content.replace(/<meta name="robots"[^>]*>/gi,'');
@@ -61,11 +62,12 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   }
   fs.writeFileSync(file,content);
 }
-fs.writeFileSync(path.join(out,'robots.txt'),indexable?'User-agent: *\nDisallow: /admin/\nSitemap: '+publicBase+'sitemap.xml\n':'User-agent: *\nDisallow: /\n');
+fs.writeFileSync(path.join(out,'robots.txt'),indexable?'User-agent: *\nDisallow: /admin\nDisallow: /carrito.html\nDisallow: /checkout.html\n\nUser-agent: OAI-SearchBot\nAllow: /\nDisallow: /admin\nDisallow: /carrito.html\nDisallow: /checkout.html\n\nSitemap: '+publicBase+'sitemap.xml\n':'User-agent: *\nDisallow: /\n');
 const products = JSON.parse(fs.readFileSync(path.join(out,'data/productos.json'),'utf8'));
 if(products.some(p=>Object.hasOwn(p,'precio_bm')))throw Error('Reference price must not be published');
 for (const p of products) {
   if (!fs.existsSync(path.join(out,'p-'+encodeURIComponent(p.sku)+'.html'))) throw new Error('Missing product page '+p.sku);
   for (const im of p.imagenes) if (!fs.existsSync(path.join(out,im))) throw new Error('Missing product asset '+im);
 }
+require('./build-discovery.cjs').writeDiscovery({out,publicBase,indexable,products});
 console.log('Vercel output: '+pages.length+' storefront pages, '+products.length+' products, admin shell. Indexable: '+indexable);
