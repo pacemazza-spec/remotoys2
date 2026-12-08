@@ -1,6 +1,6 @@
 # Remotoys — contexto maestro y punto de continuidad
 
-**Corte: 3 de diciembre de 2026, Chile. Baseline funcional: V7.9.**
+**Corte: 7 de diciembre de 2026, Chile. Baseline: V8.5 + portal B2B V1 + rentabilidad V8.0.**
 Este documento es la entrada para cualquier desarrollador o agente que retome el proyecto. Complementa, no reemplaza, los MD históricos. Es una reconstrucción operativa del repositorio, decisiones recuperadas de conversaciones y evidencia de proveedores, no una transcripción literal del chat.
 
 ## Objetivo y alcance
@@ -47,3 +47,6 @@ V7.9: indexación condicionada a dominio, exclusión de dato histórico de preci
 - [Roadmap y bloqueos](docs/ROADMAP.md)
 
 La V7.9 está registrada en GitHub, Vercel y el historial de migraciones de Supabase; no equivale a aceptación comercial, auditoría de seguridad integral ni prueba E2E en dispositivos físicos. Antes de cualquier cambio nuevo, volver a verificar HEAD, deployment y migraciones. No usar esta fecha de corte como estado vivo indefinidamente.
+
+## Actualización 2026-12-07
+PR #32 y #33 fusionados, Vercel producción confirmado en e70e8ffe. Portal mayorista privado, lista inicial completa de 34 SKU con IVA incluido y mínimo 10 unidades combinables; acceso por membresía aprobada. Rentabilidad: costo económico unitario, cuatro canales, reglas y gastos operativos, simulación servidor con precios web/B2B vinculados, auditoría privada. Ver [cierre y reconciliación](docs/2026-12-07-B2B-FINANCE-RELEASE.md). La numeración comercial y la del módulo financiero son líneas independientes. Ninguna cuenta B2B autorizada ni costos reales cargados al corte. No confundir simulación con utilidad histórica.

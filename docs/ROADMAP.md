@@ -20,3 +20,9 @@ Orden propuesto para continuar; no implica que los hitos estén implementados ni
 
 ## Siguiente incremento sugerido
 V7.9.1: documentación y reconciliación de release, auditoría read-only del esquema y autorizaciones, verificación de producción. V7.9.2: hardening según hallazgos y QA. Numeración posterior propuesta, no release creado aún. No asumir que todas las tareas se pueden cerrar sin datos del negocio o aceptación real del owner.
+
+## Actualización 2026-12-07 — reemplaza el orden anterior donde corresponda
+- P0 completado: lista B2B 34 SKU, portal y rentabilidad inicial publicados; PR antiguos reconciliados y cerrados sin borrar ramas.
+- P0 pendiente: onboarding privado de clientes B2B, aceptación real móvil y login, datos de costos y comisiones, stock/tarifas reales, respaldo de nuevas tablas, privacidad B2B y revisión de responsable legal. Los nuevos módulos no son todavía parte de exportación/restauración completa.
+- P1: acuerdos B2B por cliente, cotizaciones/órdenes persistentes y snapshots, facturación/conciliación; matriz y rentabilidad de pedidos múltiples. Validar protección MFA de lectura de costo legado.
+- P1: V8.6 API comercial/MCP, V8.7 alertas/agentes, V8.8 analítica, V8.9 auditoría, registro Search Console y Bing; no prometer indexación ni aceptación de feed.

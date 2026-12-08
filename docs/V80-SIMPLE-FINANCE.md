@@ -4,3 +4,6 @@ Estado: código candidato, no aplicado a Supabase productivo. Base V7.9 + PR 26.
 
 ## Incremento sobre B2B v1
 Candidato renovado sobre el PR 32, no fusionar antes del portal. Precios web y B2B vinculados en tiempo real a los catálogos vigentes, sin duplicación; B2C directo y marketplace son precios de simulación ingresados manualmente. Administración > Rentabilidad: formularios compactos con ayudas, fuente, importes desconocidos diferenciados de cero, simulación servidor y PATCH con versión updated_at. Auditoría privada de cambios. No datos reales, no inventario ni precios modificados. La simulación por unidad no es rentabilidad de pedidos históricos; faltan snapshots, comisiones reales y conciliación. Pruebas SQL y navegador general pendientes antes de desplegar; no se probó el módulo específicamente con cuenta real.
+
+## Release 2026-12-07 (Chile)
+Publicado mediante PR #33 (merge e70e8ffe9253714e5bb42b7c3fb8bdb31a21b5ca). Migración 20261208005336 remotoys_v80_finance_b2b_linked aplicada; 4 canales sin tasas, 0 costos y 0 configuraciones iniciales. CI SQL y Playwright del administrador con fixture aprobados. El #27 original fue cerrado como reemplazado, sin borrar su rama. Simulación unitaria, no rentabilidad histórica. Ver cierre productivo.

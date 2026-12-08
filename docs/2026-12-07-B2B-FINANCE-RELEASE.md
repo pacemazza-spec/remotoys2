@@ -1,0 +1,15 @@
+# Cierre productivo — B2B y rentabilidad — 2026-12-07 Chile
+
+## Releases verificados
+- B2B V1: PR #32, merge d9eecdbad17ec299820efc99ada6ea39a07b082f, Vercel READY dpl_Ghhg9eAgxE8oy9Sdo1CoEPey156Y. Migración 20261208004948 remotoys_b2b_portal_v1. CI del candidato fb80585: backoffice 47956816473, storefront 47956816429 y 47956806765 success.
+- Rentabilidad V8.0: PR #33, merge e70e8ffe9253714e5bb42b7c3fb8bdb31a21b5ca, Vercel READY dpl_9q98rm5NwYjYGYjEZEYqfhTFYhxy, alias remotoys.cl. Migración 20261208005336 remotoys_v80_finance_b2b_linked. CI del candidato 1f5cbbe: backoffice 47957565760 y storefront 47957565647/47957557033 success.
+- No aplicar de nuevo SQL histórico en supabase/pending; reconciliar primero el historial remoto.
+
+## Verificación de datos y permisos
+34 precios mayoristas activos, 19 de fuente Remotoys y 15 de BM como fuente privada de importación, un SKU duplicado priorizado por Remotoys. 0 precios mayores o iguales al retail. IVA incluido, mínimo 10 combinables, 0 membresías. Los cuatro canales financieros están sin tasas, 0 costos y 0 configuraciones; no inventar ni importar costos legados sin comprobar su base tributaria. Ocho nuevas tablas con RLS, sin acceso anónimo directo; tablas B2B y auditorías privadas sin lectura directa por authenticated. Nueve políticas financieras de owner/admin AAL2. RPC públicas invoker, anon sin execute. Advisors revisados: INFO/WARN, sin ERROR; no certificación integral. Logs Vercel del B2B: sin error/fatal en ventana consultada; no equivale a pruebas físicas de usuario.
+
+## Limpieza GitHub
+PR #2, #14, #15, #16, #17, #20 cerrados como reemplazados por releases posteriores. Comparación de árboles y código/test actuales: #14 y #15 migraciones y fixtures coincidentes, #20 marketing coincidente; UI posterior reemplaza versiones anteriores. #2 conserva búsqueda, vista rápida, undo, checkout y pruebas; antiguo restore/build no reintroducidos. #16/#17 categorías y navegación consolidadas en V721 y posteriores. #27 reemplazado por #33. No se fusionaron versiones antiguas ni se borraron ramas. Cada PR conserva nota de reconciliación. Cambios antiguos no idénticos permanecen recuperables en sus ramas, no se afirma equivalencia byte a byte.
+
+## Pendientes operativos
+Crear/invitar cuentas Auth reales de cliente y vincular con owner MFA, aceptación portal en navegador físico, confirmar reglas de despacho y disponibilidad. El portal genera cotizaciones transitorias, no reservas/pagos ni órdenes históricas. Completar costos, comisiones y fuentes reales; integrar snapshots de ventas, condiciones particulares, conciliación, exportación y restauración B2B/finanzas. Revisar política de costo legado AAL1, aviso de privacidad para portal, responsable legal y protección de contraseña filtrada según plan. Verificación web directa del portal no accesible desde herramienta de consulta, por tanto no se certifica su render ni login productivo; Vercel READY y build/fixtures sí comprobados. Sin servicios adicionales contratados.

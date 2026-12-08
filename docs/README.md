@@ -68,3 +68,5 @@ No editar documentos históricos para fingir que un estado posterior existía an
 - [Portal mayorista B2B v1](B2B-PORTAL-V1.md)
 
 - [V8.0 Costeo simple y rentabilidad](V80-SIMPLE-FINANCE.md)
+
+- [Cierre productivo B2B, finanzas y limpieza GitHub — 2026-12-07](2026-12-07-B2B-FINANCE-RELEASE.md)
