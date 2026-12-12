@@ -993,3 +993,31 @@ body.rt-storefront,body.home-page{background:#f8f8f6}
  .home-page .collection-index .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .rt-storefront .header .brand{width:min(125px,100%)}
 }
+
+/* V11.7: compact checkout and mobile order layout. */
+.rt-storefront .order-layout .panel h3{font-size:1.1rem;margin:0 0 12px}
+.rt-storefront .checkout-delivery .form-grid{gap:12px}
+.rt-storefront .checkout-delivery .form-grid label{font-size:.9rem}
+.rt-storefront .checkout-coupon{padding:8px 0;border:0}
+.rt-storefront .checkout-coupon summary{font-size:.9rem;font-weight:500;cursor:pointer}
+.rt-storefront #quote-result{font-size:.88rem;line-height:1.45}
+.rt-storefront .checkout-note{font-size:.78rem;line-height:1.45}
+.rt-storefront #checkout-form .btn.wa{min-height:50px;border-radius:5px}
+.rt-storefront #drawer-summary .checkout-edit{display:block;text-align:center;padding:10px 0}
+.rt-storefront .order-layout .summary-product{grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:.82rem}
+.rt-storefront .order-layout .summary-product span{min-width:0;overflow-wrap:anywhere}
+.rt-storefront .order-layout .total-line{gap:8px;font-size:.9rem}
+.rt-storefront .order-layout .total-line.grand{font-size:1.04rem}
+.rt-storefront .cart-row .sku{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .checkout-page.rt-storefront .form-grid{grid-template-columns:minmax(0,1fr)}
+ .checkout-page.rt-storefront .order-layout{gap:12px}
+ .checkout-page.rt-storefront .order-layout .totals,.checkout-page.rt-storefront .checkout-delivery{padding:14px 12px}
+ .checkout-page.rt-storefront .summary-product{grid-template-columns:44px minmax(0,1fr) auto}
+ .checkout-page.rt-storefront .summary-product img{width:44px;height:44px}
+ .rt-storefront .cart-row{grid-template-columns:72px minmax(0,1fr);gap:9px}
+ .rt-storefront .cart-row .price{grid-column:2;text-align:right}
+ .rt-storefront .cart-row img{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+ .rt-storefront .cart-line{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+ .rt-storefront .cart-line .qty{max-width:62px}
+}
