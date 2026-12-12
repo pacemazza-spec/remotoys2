@@ -51,13 +51,13 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
     content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
-    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=7.9"></script>'+m.replace(/\?v=[^"]+/, '?v=10.0.0'));
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=7.9"></script>'+m.replace(/\?v=[^"]+/, '?v=10.0.1'));
   }
   if(n.endsWith('.html')&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-guides" content="true">');
     content=content.replace("family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,700&amp;display=swap","family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,700&amp;family=Barlow+Condensed:wght@600;700;800&amp;display=swap");
   }
-  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=10.0.0');
+  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=10.0.1');
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
   if (n.endsWith('.html') && (!indexable || /^(?:carrito|checkout|comparador|producto|404)\.html$/.test(n))) {
     content = content.replace(/<meta name="robots"[^>]*>/gi,'');
@@ -68,6 +68,51 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
 fs.writeFileSync(path.join(out,'robots.txt'),indexable?'User-agent: *\nDisallow: /admin\nDisallow: /carrito.html\nDisallow: /checkout.html\n\nUser-agent: OAI-SearchBot\nAllow: /\nDisallow: /admin\nDisallow: /carrito.html\nDisallow: /checkout.html\n\nSitemap: '+publicBase+'sitemap.xml\n':'User-agent: *\nDisallow: /\n');
 const products = JSON.parse(fs.readFileSync(path.join(out,'data/productos.json'),'utf8'));
 if(products.some(p=>Object.hasOwn(p,'precio_bm')))throw Error('Reference price must not be published');
+
+// Synchronize product HTML, SEO metadata and static catalog lists from the reviewed public snapshot.
+// Live inventory, pricing and ordering continue to come from Supabase.
+const escEditorial=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const editorialByPath=new Map(products.map(p=>['p-'+encodeURIComponent(p.sku)+'.html',p]));
+function replaceRequired(html,pattern,value,label){
+  if(!pattern.test(html))throw Error('Missing editorial template field: '+label);
+  return html.replace(pattern,typeof value==='function'?value:()=>value);
+}
+for(const n of pages){
+  const file=path.join(out,n);
+  let html=fs.readFileSync(file,'utf8');
+  html=html.replace(/data\/productos\.js\?v=[^"']+/g,'data/productos.js?v=10.0.1');
+  html=html.replace(/(<meta name="remotoys-version" content=")[^"]+"/g,(_m,prefix)=>prefix+'10.0.1"');
+  html=html.replace(/<a href="(p-[A-Za-z0-9.-]+\.html)"><b>[^<]*<\/b>/g,(full,url)=>{
+    const p=editorialByPath.get(url);
+    return p?'<a href="'+url+'"><b>'+escEditorial(p.nombre)+'</b>':full;
+  });
+  const p=editorialByPath.get(n);
+  if(p){
+    const name=escEditorial(p.nombre),desc=escEditorial(p.descripcion);
+    const short=escEditorial(p.destacado+' Consulta precio, disponibilidad y despacho en Remotoys Chile.');
+    html=replaceRequired(html,/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+short+'">',n+' description');
+    html=replaceRequired(html,/<meta property="og:description" content="[^"]*">/,'<meta property="og:description" content="'+short+'">',n+' og description');
+    html=replaceRequired(html,/<meta property="og:title" content="[^"]*">/,'<meta property="og:title" content="'+name+' | Remotoys">',n+' og title');
+    html=replaceRequired(html,/<title>[^<]*<\/title>/,'<title>'+name+' | Remotoys</title>',n+' title');
+    html=replaceRequired(html,/<h1>[^<]*<\/h1><p>[\s\S]*?<\/p>/,'<h1>'+name+'</h1><p>'+desc+'</p>',n+' product copy');
+    html=replaceRequired(html,/(<img width="480" src="[^"]+" alt=")[^"]*(")/,(_full,prefix,suffix)=>prefix+name+suffix,n+' image alt');
+    html=replaceRequired(html,/<h2>Características<\/h2><ul>[\s\S]*?<\/ul>/,'<h2>Características</h2><ul>'+p.caracteristicas.map(x=>'<li>'+escEditorial(x)+'</li>').join('')+'</ul>',n+' specifications');
+    html=replaceRequired(html,/<h2>Contenido de la caja<\/h2><ul>[\s\S]*?<\/ul>/,'<h2>Contenido de la caja</h2><ul>'+p.incluye.map(x=>'<li>'+escEditorial(x)+'</li>').join('')+'</ul>',n+' box contents');
+    html=replaceRequired(html,/https:\/\/wa\.me\/56966573795\?text=[^"]+/,()=> 'https://wa.me/56966573795?text='+encodeURIComponent('Hola Remotoys, quisiera consultar por '+p.nombre+' (SKU '+p.sku+').'),n+' WhatsApp');
+    html=replaceRequired(html,/<script type="application\/ld\+json">([\s\S]*?)<\/script>/,(_full,raw)=>{
+      const ld=JSON.parse(raw);
+      const product=ld['@graph'].find(x=>x['@type']==='Product'&&x.sku===p.sku);
+      if(!product)throw Error('Missing structured product: '+p.sku);
+      product.name=p.nombre;
+      product.description=p.descripcion;
+      const breadcrumb=ld['@graph'].find(x=>x['@type']==='BreadcrumbList');
+      if(breadcrumb?.itemListElement?.length)breadcrumb.itemListElement.at(-1).name=p.nombre;
+      return '<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'</script>';
+    },n+' JSON-LD');
+  }
+  fs.writeFileSync(file,html);
+}
+
 for (const p of products) {
   if (!fs.existsSync(path.join(out,'p-'+encodeURIComponent(p.sku)+'.html'))) throw new Error('Missing product page '+p.sku);
   for (const im of p.imagenes) if (!fs.existsSync(path.join(out,im))) throw new Error('Missing product asset '+im);
