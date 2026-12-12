@@ -51,14 +51,14 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
     content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
-    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=7.9"></script>'+m.replace(/\?v=[^"]+/, '?v=11.4.0'));
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=7.9"></script>'+m.replace(/\?v=[^"]+/, '?v=11.6.0'));
   }
   if(n.endsWith('.html')&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-guides" content="true">');
-    content=content.replace('<script src="js/site.js?', '<script src="js/photo-review.js?v=11.4.0"></script><script src="js/site.js?');
+    content=content.replace('<script src="js/site.js?', '<script src="js/photo-review.js?v=11.6.0"></script><script src="js/site.js?');
     content=content.replace(/<link[^>]+href="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>/g,"");
   }
-  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=11.4.0');
+  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=11.6.0');
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
   if (n.endsWith('.html') && (!indexable || /^(?:carrito|checkout|comparador|producto|404)\.html$/.test(n))) {
     content = content.replace(/<meta name="robots"[^>]*>/gi,'');
@@ -86,8 +86,8 @@ function replaceRequired(html,pattern,value,label){
 for(const n of pages){
   const file=path.join(out,n);
   let html=fs.readFileSync(file,'utf8');
-  html=html.replace(/data\/productos\.js\?v=[^"']+/g,'data/productos.js?v=11.4.0');
-  html=html.replace(/(<meta name="remotoys-version" content=")[^"]+"/g,(_m,prefix)=>prefix+'11.4.0"');
+  html=html.replace(/data\/productos\.js\?v=[^"']+/g,'data/productos.js?v=11.6.0');
+  html=html.replace(/(<meta name="remotoys-version" content=")[^"]+"/g,(_m,prefix)=>prefix+'11.6.0"');
   html=html.replace(/<a href="(p-[A-Za-z0-9.-]+\.html)"><b>[^<]*<\/b>/g,(full,url)=>{
     const p=editorialByPath.get(url);
     return p?'<a href="'+url+'"><b>'+escEditorial(p.nombre)+'</b>':full;
@@ -117,6 +117,25 @@ for(const n of pages){
       if(breadcrumb?.itemListElement?.length)breadcrumb.itemListElement.at(-1).name=p.nombre;
       return '<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,'\\u003c')+'</script>';
     },n+' JSON-LD');
+  }
+  // Useful static navigation and product previews before the live API responds.
+  // Cart and checkout intentionally keep their existing initialization.
+  if(n!=='carrito.html'&&n!=='checkout.html'&&html.includes('js/site.js?')){
+    html=html.replace('<div id="header"></div>','<div id="header"><div class="wrap retail-static-head"><a href="index.html" aria-label="Remotoys inicio"><img src="assets/logo.png" alt="Remotoys"></a><nav aria-label="Principal"><a href="catalogo.html">Productos</a><a href="contacto.html">Contacto</a><a href="carrito.html">Carrito</a></nav></div></div>');
+    html=html.replace('<div id="footer"></div>','<div id="footer"><div class="wrap retail-static-footer"><a href="https://wa.me/56966573795">Atención por WhatsApp</a> · <a href="contacto.html">Despacho y pago</a></div></div>');
+    if(liveStorefront)html=html.replace('<head>','<head><link rel="preconnect" href="https://coydlvqpjqoefzktuskj.supabase.co" crossorigin>');
+    html=html.replace(/<div class="static-products">([\s\S]*?)<\/div>/g,(_all,links)=>{
+      const items=[...links.matchAll(/<a href="(p-[A-Za-z0-9.-]+\.html)">[\s\S]*?<\/a>/g)].map(m=>editorialByPath.get(m[1])).filter(Boolean);
+      if(!items.length)return _all;
+      const cards=items.map(p=>'<a href="p-'+encodeURIComponent(p.sku)+'.html"><img src="'+escEditorial(p.imagenes[0])+'" alt="" loading="lazy" decoding="async"><b>'+escEditorial(p.nombre)+'</b></a>').join('');
+      return '<p class="retail-static-note">Los precios y la disponibilidad se actualizan al cargar el catálogo.</p><div class="static-products retail-static-products">'+cards+'</div>';
+    });
+    if(p){
+      html=html.replace('<img width="480"','<img class="retail-static-product-image" width="480"');
+      html=html.replace(/<p class="price">[^<]*<\/p>/,'<p class="retail-static-note">Consultando precio y disponibilidad.</p>');
+      html=html.replace('Precio de catálogo; disponibilidad, despacho y pago por confirmar.','Confirma el precio, el stock y el despacho antes de pagar.');
+    }
+    if(n==='contacto.html')html=html.replace('<main tabindex="-1" id="main" class="wrap"></main>','<main tabindex="-1" id="main" class="wrap"><h1>Contacto</h1><p>+56 9 6657 3795</p><a class="btn wa" href="https://wa.me/56966573795">Escríbenos por WhatsApp</a></main>');
   }
   fs.writeFileSync(file,html);
 }
