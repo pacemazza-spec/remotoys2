@@ -801,9 +801,10 @@ body.rt-storefront,body.home-page{background:#f8f8f6}
 .rt-storefront .detail-secondary-actions .btn{text-decoration:none}
 .rt-storefront .detail-secondary-actions .btn:hover{text-decoration:underline}
 .rt-storefront .footer{border:0}
+@media(min-width:761px) and (max-width:1020px){.home-page .hero.campaign-hero:has(.catalog-photo){margin-inline:-22px}}
 @media(max-width:760px){
  .rt-storefront .rt-category-track a{font-size:1rem;padding-inline:12px}
- .home-page .hero.campaign-hero:has(.catalog-photo){margin:0 -14px;grid-template-columns:minmax(0,1fr)}
+ .home-page .hero.campaign-hero:has(.catalog-photo){margin:0 -16px;grid-template-columns:minmax(0,1fr)}
  .home-page .campaign-hero .catalog-photo img{max-height:none;aspect-ratio:auto}
  .home-page .campaign-hero .editorial-copy{padding:24px 20px 30px;gap:15px}
  .home-page .campaign-hero .editorial-copy h1{font-size:clamp(3.35rem,12vw,5rem);line-height:.87}
