@@ -528,7 +528,7 @@ body{background:var(--rt-paper);color:var(--rt-ink)}
 
 /* V9.0 — Remotoys motorsport storefront. Scoped to public shop; no runtime dependencies. */
 :root{--rt-racing:#e84922;--rt-carbon:#191b1d;--rt-track:#e9e9e6;--rt-grid:#d7d8d5}
-body:not(.b2b-page){background:#f8f8f6}
+body.rt-storefront,body.home-page{background:#f8f8f6}
 .header{border-bottom:1px solid var(--rt-grid)}
 .topbar{background:var(--rt-carbon);letter-spacing:.065em;font-size:.7rem}
 .head .brand img{object-fit:contain}
@@ -703,4 +703,21 @@ body:not(.b2b-page){background:#f8f8f6}
  .detail-secondary-actions{gap:18px}
  .checkout-page .summary-product{grid-template-columns:42px minmax(0,1fr) auto}
  .checkout-page .summary-product img{width:42px;height:42px}
+}
+
+/* V9.6: interaction consistency, focus and small-screen safeguards. */
+.rt-storefront .product:hover{translate:none;box-shadow:none}
+.rt-storefront .product-pic[data-alt-photo] img{transform:none}
+.rt-storefront .rt-category-track a:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.rt-storefront .detail-gallery-nav button:focus-visible{outline-offset:-3px}
+.rt-storefront .catalog-shortcuts button:focus-visible{outline-offset:-3px}
+.rt-storefront .detail-secondary-actions .btn.active{font-weight:700;text-decoration-thickness:2px}
+@media(max-width:360px){
+ .rt-storefront .detail-copy .detail-primary{grid-template-columns:auto 60px}
+ .rt-storefront .detail-copy .detail-primary .btn{grid-column:1/-1}
+ .rt-storefront .checkout-page .summary-product b{white-space:normal}
+ .checkout-page .summary-product b{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+ .rt-storefront .product:hover,.rt-storefront .btn:hover,.rt-storefront .collection-entry:hover{translate:none;transform:none}
 }
