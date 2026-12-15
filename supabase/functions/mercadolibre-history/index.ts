@@ -17,7 +17,7 @@ const hashState=async(s:string)=>Array.from(await hash(s),n=>n.toString(16).padS
 async function http(url:string,opts:RequestInit={}){
  const r=await fetch(url,{...opts,redirect:'error',signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw new Safe('Servicio remoto no disponible ('+r.status+').',r.status===429?429:502);
- return r.status===204?null:await r.json();
+ const raw=await r.text();return raw?JSON.parse(raw):null;
 }
 async function db(table:string,query:Record<string,string>={},method='GET',body?:unknown,prefer='return=representation'){
  const u=new URL(base+'/rest/v1/'+table);for(const [k,v] of Object.entries(query))u.searchParams.set(k,v);
