@@ -1048,6 +1048,7 @@ body.rt-storefront,body.home-page{background:#f8f8f6}
 @media(max-width:760px){
  .rt-pending-layout{grid-template-columns:minmax(0,1fr);gap:10px;min-height:270px}
  body[data-rt-state=pending] #filter-details[open]{padding-bottom:0}
+ body[data-rt-state=pending] #filter-details[open]>summary{margin-bottom:0}
  body[data-rt-state=pending] #filter-details> :not(summary){display:none}
 }
 

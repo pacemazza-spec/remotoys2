@@ -1,4 +1,6 @@
 'use strict';
+// Deferred scripts intentionally keep WebKit document.fonts.ready pending; capture the actual first painted state.
+process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY='1';
 const {chromium,webkit}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),cp=require('node:child_process');
 cp.execFileSync(process.execPath,['scripts/build-vercel.cjs'],{stdio:'inherit',env:{...process.env,VERCEL_ENV:'preview'}});
 const root=path.resolve('dist'),products=JSON.parse(fs.readFileSync('data/productos.json','utf8')),rows=products.map(p=>({...p,disponibilidad:'unknown'})),cats=[...new Set(products.map(p=>p.categoria))].map((name,i)=>({name,title:'',description:'',alt:'',sort:(i+1)*10,banner:null}));
