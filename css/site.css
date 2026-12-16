@@ -993,3 +993,40 @@ body.rt-storefront,body.home-page{background:#f8f8f6}
  .home-page .collection-index .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .rt-storefront .header .brand{width:min(125px,100%)}
 }
+
+/* V11.7 Motion system: one-shot feedback, no layout animations or new dependencies. */
+:root{--rt-motion-press:90ms;--rt-motion-hover:150ms;--rt-motion-state:180ms;--rt-motion-panel:200ms;--rt-motion-ease:cubic-bezier(.2,.8,.2,1)}
+.rt-storefront .rt-search-field{display:flex;align-items:center;position:relative;flex:1;min-width:0}
+.rt-storefront .rt-search-field input{width:100%;padding-inline-end:48px}
+.rt-storefront .rt-search-field input::-webkit-search-cancel-button{display:none}
+.rt-storefront .rt-search-clear{position:absolute;right:2px;top:50%;translate:0 -50%;width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--ink)}
+.rt-storefront .rt-search-clear[hidden]{display:none}
+.rt-storefront .retail-compare{display:inline-flex;justify-content:center;align-items:center;gap:5px;min-height:44px}
+.rt-storefront .retail-compare .icon{width:16px;height:16px;flex:none}
+.rt-storefront .retail-compare.active{color:#176d48}
+.rt-storefront .facet-group input[type=checkbox]{accent-color:#a65a00}
+.rt-storefront .rt-toast-message{min-width:0;overflow-wrap:anywhere}
+.rt-toast-check{display:inline-flex;flex:none;color:#176d48;vertical-align:middle;margin-inline-end:6px}
+.toast .rt-toast-check{color:inherit}
+.rt-toast-check svg{width:18px;height:18px;stroke-dasharray:24}
+.rt-storefront #quote-result{min-height:1.4em;overflow-wrap:anywhere}
+.rt-storefront #quote-result[data-state=loading]{color:var(--muted)}
+.rt-storefront #quote-result[data-state=error]{color:#9e2525}
+.rt-storefront #quote-result[data-state=success]{color:#176d48}
+.rt-storefront #quote-result[data-state=success]::before{content:"✓ ";font-weight:700}
+.rt-storefront #checkout-form button[aria-busy=true]{cursor:wait;opacity:.8}
+@media(prefers-reduced-motion:no-preference){
+ .rt-toast-check svg{animation:rt-check-draw var(--rt-motion-state) var(--rt-motion-ease) both}
+ .rt-storefront .facet-group input[type=checkbox]:checked{animation:rt-check-pop var(--rt-motion-state) var(--rt-motion-ease)}
+ .rt-storefront .btn,.rt-storefront .retail-compare,.rt-storefront .rt-search-clear{transition:background-color var(--rt-motion-hover),border-color var(--rt-motion-hover),color var(--rt-motion-hover)}
+}
+@keyframes rt-check-draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes rt-check-pop{from{opacity:.65}to{opacity:1}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .rt-storefront .product-pic img{transition:transform var(--rt-motion-hover) var(--rt-motion-ease)}
+ .rt-storefront .collection-all,.rt-storefront .editorial-secondary,.rt-storefront .checkout-edit{transition:color var(--rt-motion-hover);text-underline-offset:3px}
+ .rt-storefront .collection-all:hover,.rt-storefront .editorial-secondary:hover,.rt-storefront .checkout-edit:hover{text-decoration:underline}
+}
+@media(max-width:760px){.rt-storefront .catalog-toolbar .rt-search-field{grid-column:1;min-width:0;width:100%}.rt-storefront .rt-search-clear{min-height:44px}}
+.b2b-skeleton{min-height:92px;background:linear-gradient(#e8e7e3,#e8e7e3) 0 0/60% 14px no-repeat,linear-gradient(#e8e7e3,#e8e7e3) 0 28px/88% 14px no-repeat,linear-gradient(#e8e7e3,#e8e7e3) 0 56px/76% 14px no-repeat}
+.b2b-page button[aria-busy=true]{cursor:wait}

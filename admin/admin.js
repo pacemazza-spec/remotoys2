@@ -232,7 +232,9 @@ const titles={dashboard:'Resumen',products:'Productos',categories:'Categorías',
 const cfg=window.RT_ADMIN_CONFIG||{},configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.supabaseUrl||'')&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(cfg.publishableKey||'');
 let products=[],categories=[],session=null,role=null,view='dashboard',query='',category='',timer,loading=false;
 const content=$('#content'),notice=$('#notice'),login=$('#login'),mode=$('#mode');
-function msg(s){notice.textContent=s}
+function adminFeedback(el){if(!el?.animate||matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden)return;el.animate([{opacity:.72},{opacity:1}],180)}
+function msg(s){notice.textContent=s;notice.dataset.state=/guardad[oa]|actualizad[oa]|publicad[oa]|restaurad[oa]/i.test(s)&&!/^No |^Error/i.test(s)?'success':'idle';adminFeedback(notice)}
+function loadingPanel(el,message){el.replaceChildren();const label=document.createElement('p');label.setAttribute('role','status');label.textContent=message;const shape=document.createElement('div');shape.className='admin-skeleton';shape.setAttribute('aria-hidden','true');el.append(label,shape)}
 function authUI(){login.hidden=!configured||!!session;content.hidden=configured&&!session;$('#logout').hidden=!session;mode.textContent=session?'Conectado · '+role+' · '+(canWrite()?'MFA verificado':'Solo lectura'):configured?'Acceso requerido':'Vista de catálogo · Solo lectura';}
 const canWrite=()=>!!session&&['owner','admin'].includes(role)&&session.aal==='aal2';
 const canOwn=()=>canWrite()&&role==='owner';
@@ -292,7 +294,7 @@ async function loadMediaLibrary(){const current=session;content.innerHTML='<h1>M
 async function loadHomeEditor(){
  const current=session;content.innerHTML='<h1>Diseño de tienda</h1><p>Edita la portada sin modificar el código. Guarda un borrador o publica explícitamente.</p><section class="panel" id="home-editor"></section>';
  const target=$('#home-editor');if(!canWrite()){target.textContent='Necesitas un rol operativo y doble factor.';return}
- target.textContent='Cargando contenido…';
+ loadingPanel(target,'Cargando contenido…');
  try{
   let state=await api('/rest/v1/rpc/rt_home_editor','POST',{},current.access_token);if(session!==current||!target.isConnected)return;
   const library=await mediaRows(current),history=await api('/rest/v1/rpc/rt_home_history','POST',{},current.access_token);if(session!==current||!target.isConnected)return;const draft=state.draft||{},active=products.filter(p=>p.active&&p.imagenes?.length),all=['categories','campaign','budget','featured','assistance'],labels={categories:'Categorías',campaign:'Modelo de campaña',budget:'Modelos por precio',featured:'Destacados',assistance:'Asesoría'};
@@ -332,7 +334,7 @@ async function logout(){const t=session?.access_token;clearSession();if(t)try{aw
 $('#logout').onclick=logout;
 $('#login-form').onsubmit=async e=>{e.preventDefault();if(!configured||loading||session)return;loading=true;const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;$('#login-error').textContent='';let token;try{const f=new FormData(form);const auth=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:f.get('email'),password:f.get('password')})});token=auth.access_token;if(!token)throw Error('No session');const members=await request('/rest/v1/rt_admin_members?select=role',{},token);if(members.length!==1||!['owner','admin','viewer'].includes(members[0].role))throw Error('No membership');const data=await getCatalog(token);role=members[0].role;setSession(token,auth.expires_in);products=data;msg('Conectado a Supabase. Los cambios requieren doble factor.');authUI();render();if(['owner','admin'].includes(role)&&!canWrite())go('settings')}catch{if(token)try{await request('/auth/v1/logout',{method:'POST'},token)}catch{}$('#login-error').textContent='No se pudo acceder. Verifica tus credenciales y autorización administrativa.'}finally{form.reset();button.disabled=false;loading=false}};
 const dialog=$('#admin-dialog');
-function modal(title,body){dialog.replaceChildren();dialog.innerHTML='<div class="dialog-head"><h2>'+E(title)+'</h2><button type="button" id="dialog-close" aria-label="Cerrar">Cerrar</button></div>'+body+'<p id="dialog-error" role="alert"></p>';$('#dialog-close').onclick=()=>dialog.close();attachFinancialHelp(dialog);if(!dialog.open)dialog.showModal()}
+function modal(title,body){dialog.replaceChildren();dialog.innerHTML='<div class="dialog-head"><h2>'+E(title)+'</h2><button type="button" id="dialog-close" aria-label="Cerrar">Cerrar</button></div>'+body+'<p id="dialog-error" role="alert"></p>';$('#dialog-close').onclick=()=>dialog.close();attachFinancialHelp(dialog);if(!dialog.open){dialog.showModal();adminFeedback(dialog)}}
 dialog.addEventListener('close',()=>{if(!dialog.open)dialog.replaceChildren()});
 const api=(path,method,body,token,headers={})=>request(path,{method,body:body===undefined?undefined:JSON.stringify(body),headers},token);
 async function openMfa(){
