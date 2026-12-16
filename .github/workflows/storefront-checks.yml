@@ -36,6 +36,7 @@ jobs:
       - run: node tests/live-storefront.cjs
       - run: node tests/live-api.cjs
       - name: Compare cold startup against last verified production
+        if: always()
         run: |
           git worktree add --detach /tmp/remotoys-production e34c95d1a92ebd4c586cc4690f8797294442a400
           node tests/performance.cjs /tmp/remotoys-production
