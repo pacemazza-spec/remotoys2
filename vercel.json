@@ -65,5 +65,394 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "BC1043"
+        }
+      ],
+      "destination": "/p-BC1043.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "QH207\\-1D"
+        }
+      ],
+      "destination": "/p-QH207-1D.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "555\\-46"
+        }
+      ],
+      "destination": "/p-555-46.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "555\\-23"
+        }
+      ],
+      "destination": "/p-555-23.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "8054E"
+        }
+      ],
+      "destination": "/p-8054E.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "9008D"
+        }
+      ],
+      "destination": "/p-9008D.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "9006\\-2D"
+        }
+      ],
+      "destination": "/p-9006-2D.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "9002\\-1D"
+        }
+      ],
+      "destination": "/p-9002-1D.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "300\\-5D"
+        }
+      ],
+      "destination": "/p-300-5D.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "G03063R"
+        }
+      ],
+      "destination": "/p-G03063R.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "NO\\.2127"
+        }
+      ],
+      "destination": "/p-NO.2127.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "NO\\.C100S"
+        }
+      ],
+      "destination": "/p-NO.C100S.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "NO\\.2093E"
+        }
+      ],
+      "destination": "/p-NO.2093E.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "9502E"
+        }
+      ],
+      "destination": "/p-9502E.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "9006E"
+        }
+      ],
+      "destination": "/p-9006E.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "NO\\.18103\\-B"
+        }
+      ],
+      "destination": "/p-NO.18103-B.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "NO\\.18101\\-G"
+        }
+      ],
+      "destination": "/p-NO.18101-G.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "NO\\.16106"
+        }
+      ],
+      "destination": "/p-NO.16106.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "SY213KHK\\-11"
+        }
+      ],
+      "destination": "/p-SY213KHK-11.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "SG116PRO"
+        }
+      ],
+      "destination": "/p-SG116PRO.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "878A\\-1"
+        }
+      ],
+      "destination": "/p-878A-1.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "NO\\.278"
+        }
+      ],
+      "destination": "/p-NO.278.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "RC\\-18A"
+        }
+      ],
+      "destination": "/p-RC-18A.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "GT\\-20A"
+        }
+      ],
+      "destination": "/p-GT-20A.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "NO\\.2355\\-1A"
+        }
+      ],
+      "destination": "/p-NO.2355-1A.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "HD270"
+        }
+      ],
+      "destination": "/p-HD270.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "NO\\.2093"
+        }
+      ],
+      "destination": "/p-NO.2093.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "BC1045"
+        }
+      ],
+      "destination": "/p-BC1045.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "BC1047"
+        }
+      ],
+      "destination": "/p-BC1047.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "BC1057"
+        }
+      ],
+      "destination": "/p-BC1057.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "V555"
+        }
+      ],
+      "destination": "/p-V555.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "S1"
+        }
+      ],
+      "destination": "/p-S1.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "NO\\.168\\-22"
+        }
+      ],
+      "destination": "/p-NO.168-22.html"
+    },
+    {
+      "source": "/producto.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "sku",
+          "value": "LZQ12\\-15\\-10"
+        }
+      ],
+      "destination": "/p-LZQ12-15-10.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/producto.html",
+      "missing": [
+        {
+          "type": "query",
+          "key": "sku"
+        }
+      ],
+      "destination": "/catalogo.html",
+      "permanent": false
+    }
   ]
 }

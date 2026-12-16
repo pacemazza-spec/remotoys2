@@ -3,9 +3,12 @@
 process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY='1';
 const {chromium,webkit}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),cp=require('node:child_process');
 cp.execFileSync(process.execPath,['scripts/build-vercel.cjs'],{stdio:'inherit',env:{...process.env,VERCEL_ENV:'preview'}});
-const root=path.resolve('dist'),products=JSON.parse(fs.readFileSync('data/productos.json','utf8')),rows=products.map(p=>({...p,disponibilidad:'unknown'})),cats=[...new Set(products.map(p=>p.categoria))].map((name,i)=>({name,title:'',description:'',alt:'',sort:(i+1)*10,banner:null}));
+const root=path.resolve('dist'),config=JSON.parse(fs.readFileSync('vercel.json')),products=JSON.parse(fs.readFileSync('data/productos.json','utf8')),rows=products.map(p=>({...p,disponibilidad:'unknown'})),cats=[...new Set(products.map(p=>p.categoria))].map((name,i)=>({name,title:'',description:'',alt:'',sort:(i+1)*10,banner:null}));
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
-const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://local').pathname));if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!f.startsWith(root+path.sep))throw Error();res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)}catch{res.writeHead(404);res.end()}});
+const destination=url=>{if(url.pathname==='/producto.html'){const sku=url.searchParams.get('sku');if(sku!==null){const rule=config.rewrites.find(r=>r.source===url.pathname&&r.has.some(h=>h.type==='query'&&h.key==='sku'&&new RegExp('^(?:'+h.value+')$').test(sku)));if(rule)return rule.destination}}return url.pathname};
+assert.equal(config.rewrites.length,products.length,'All static SKUs have legacy query rewrites');for(const p of products)assert.equal(destination(new URL('http://local/producto.html?sku='+encodeURIComponent(p.sku))),'/p-'+p.sku+'.html');
+const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http://local');if(url.pathname==='/producto.html'&&!url.searchParams.has('sku')){const r=config.redirects.find(r=>r.source===url.pathname&&r.missing.some(h=>h.type==='query'&&h.key==='sku'));res.writeHead(307,{Location:r.destination});res.end();return}
+let f=path.resolve(root,'.'+decodeURIComponent(destination(url)));if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!f.startsWith(root+path.sep))throw Error();res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)}catch{res.writeHead(404);res.end()}});
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
 const allHtml=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?allHtml(path.join(dir,e.name)):e.name.endsWith('.html')?[path.relative(root,path.join(dir,e.name)).split(path.sep).join('/')]:[]);
 const stableSelector=name=>name==='index.html'?'.campaign-hero,.campaign-hero img,.collection-index':name.startsWith('categoria-')?'.category-head,.category-banner-image,.catalog-toolbar,#results .product:first-child .product-pic':name==='catalogo.html'?'.page-head,.catalog-toolbar,#results .product:first-child .product-pic':name.startsWith('p-')?'.detail,.gallery-main,#main-img,.detail-copy h1':name==='nosotros.html'||name==='contacto.html'?'.page-head,.content-page':null;
@@ -28,7 +31,7 @@ const stableSelector=name=>name==='index.html'?'.campaign-hero,.campaign-hero im
   });
   await page.route('https://fonts.googleapis.com/**',r=>r.abort());await page.route('https://fonts.gstatic.com/**',r=>r.abort());
   for(const url of routes){
-   const name=url.split('?')[0],html=fs.readFileSync(path.join(root,name),'utf8'),app=html.includes('js/site.js?'),selector=app&&!url.includes('?')?stableSelector(name):null;
+   const actual=new URL(url,base),name=actual.pathname==='/producto.html'&&!actual.searchParams.has('sku')?'catalogo.html':destination(actual).slice(1),html=fs.readFileSync(path.join(root,name),'utf8'),app=html.includes('js/site.js?'),selector=app&&(!url.includes('?')||name.startsWith('p-'))?stableSelector(name):null;
    const beforeErrors=failures.length;scriptGate=app?deferred():null;scriptStarted=app?deferred():null;apiGate=app?deferred():null;apiStarted=app?deferred():null;
    const response=await page.goto(base+url,{waitUntil:app?'commit':'domcontentloaded'});assert.equal(response.status(),200,url);
    if(app){
@@ -53,7 +56,7 @@ const stableSelector=name=>name==='index.html'?'.campaign-hero,.campaign-hero im
     apiGate.resolve();await page.locator('body[data-rt-state=ready]').waitFor({state:'attached',timeout:12000});
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const after=await page.evaluate(()=>({connected:window.__initialNodes.every(n=>n.isConnected),rects:window.__initialNodes.map(n=>{const b=n.getBoundingClientRect();return {label:n.tagName+'.'+n.className,x:b.x,y:b.y,width:b.width,height:b.height}}),cls:window.__shifts}));
-    if(selector){assert.ok(after.connected,url+' initial stable nodes replaced');for(let i=0;i<initial.length;i++){for(const field of ['x','y','width'])assert.ok(Math.abs(initial[i][field]-after.rects[i][field])<=4,url+' '+width+' '+initial[i].label+' '+field+' moved '+initial[i][field]+' → '+after.rects[i][field]);}assert.ok(after.cls<=.1,url+' CLS '+after.cls)}
+    if(selector){assert.ok(after.connected,url+' initial stable nodes replaced');for(let i=0;i<initial.length;i++){for(const field of ['x','y','width'])assert.ok(Math.abs(initial[i][field]-after.rects[i][field])<=4,url+' '+width+' '+initial[i].label+' '+field+' moved '+initial[i][field]+' → '+after.rects[i][field]);}}assert.ok(after.cls<=.1,url+' CLS '+after.cls);
     if(selector&&['index.html','categoria-construccion-rc.html','p-BC1043.html','catalogo.html'].includes(name))await page.screenshot({path:'audit-results/prerender/'+name.replace('.html','')+'-'+width+'-ready.png',timeout:10000});
     results.push({engine:safari?'webkit':'chromium',url,width,stable:!!selector,cls:Number(after.cls.toFixed(4))});
    }else{await page.locator('body').waitFor();results.push({url,width,static:true})}
