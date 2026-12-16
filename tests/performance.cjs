@@ -22,4 +22,10 @@ for(const [device,viewport] of Object.entries({mobile:{width:390,height:844},des
  for(const version of ['before','after']){results[version][device]={runs:runs[version],median:Object.fromEntries(Object.keys(runs[version][0]).map(k=>[k,median(runs[version].map(x=>x[k]))]))}}
 }
 fs.mkdirSync('audit-results/v451',{recursive:true});fs.writeFileSync('audit-results/v451/performance.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));
+if(process.argv.includes('--gate'))for(const d of ['mobile','desktop']){
+ const b=results.before[d].median,a=results.after[d].median;
+ assert.ok(a.lcp<=b.lcp+Math.max(100,b.lcp*.05),d+' LCP regression '+b.lcp+' → '+a.lcp);
+ assert.ok(a.ready<=b.ready+Math.max(100,b.ready*.05),d+' startup regression '+b.ready+' → '+a.ready);
+ assert.ok(a.cls<=Math.max(.1,b.cls),d+' layout shift regression '+b.cls+' → '+a.cls);
+}
 }catch(e){console.error(e);process.exitCode=1}finally{if(browser)await browser.close();server.close()}})();

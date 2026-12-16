@@ -39,7 +39,7 @@ jobs:
         if: always()
         run: |
           git worktree add --detach /tmp/remotoys-production e34c95d1a92ebd4c586cc4690f8797294442a400
-          node tests/performance.cjs /tmp/remotoys-production
+          node tests/performance.cjs /tmp/remotoys-production --gate
           cp audit-results/v451/performance.json audit-results/motion/performance-vs-production.json
       - uses: actions/upload-artifact@v4
         if: always()
