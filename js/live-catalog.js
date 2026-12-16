@@ -59,5 +59,9 @@
  return q;
  }
  async function submitRequest(params){const r=await json('/rest/v1/rpc/rt_submit_web_request',{signal:AbortSignal.timeout(1600),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)});return r===params.p_id?r:null}
- window.RTLiveCatalog=Object.freeze({load,validate,loadCategories,loadHome,quote,submitRequest});
+ // Fetch the initial snapshot while the deferred storefront bundle is still downloading.
+ // Other consumers (including the gift assistant) keep their on-demand load.
+ const initial=document.body?.dataset.rtSsr==='true'
+   ? load().then(rows=>({rows}),error=>({error})) : null;
+ window.RTLiveCatalog=Object.freeze({initial,load,validate,loadCategories,loadHome,quote,submitRequest});
 })();
