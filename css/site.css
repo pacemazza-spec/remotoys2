@@ -1030,3 +1030,6 @@ body.rt-storefront,body.home-page{background:#f8f8f6}
 @media(max-width:760px){.rt-storefront .catalog-toolbar .rt-search-field{grid-column:1;min-width:0;width:100%}.rt-storefront .rt-search-clear{min-height:44px}}
 .b2b-skeleton{min-height:92px;background:linear-gradient(#e8e7e3,#e8e7e3) 0 0/60% 14px no-repeat,linear-gradient(#e8e7e3,#e8e7e3) 0 28px/88% 14px no-repeat,linear-gradient(#e8e7e3,#e8e7e3) 0 56px/76% 14px no-repeat}
 .b2b-page button[aria-busy=true]{cursor:wait}
+
+/* Keep the approved light retail hero readable against older editorial rules. */
+.home-page .campaign-hero .editorial-copy{background:transparent;color:#171819}

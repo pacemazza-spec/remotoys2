@@ -15,6 +15,8 @@ const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decod
   page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)errors.push(r.url())});
   const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'overflow at '+width+' '+page.url());
   await page.goto(base);await page.locator('.collection-index').waitFor();await overflow();
+  assert.equal(await page.locator('.campaign-hero .editorial-copy').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','hero copy must inherit the light panel background');
+  assert.equal(await page.locator('.campaign-hero .editorial-copy h1').evaluate(el=>getComputedStyle(el).color),'rgb(23, 24, 25)','hero title contrast');
   await page.screenshot({path:'audit-results/motion/home-'+width+'.png'});
   if(mobile){await page.locator('#menu').click();assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'true');assert.equal(await page.locator('#menu').getAttribute('aria-label'),'Cerrar menú');await page.locator('#menu').click();assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'false')}
   await page.goto(base+'catalogo.html');await page.locator('#results .product').first().waitFor();
