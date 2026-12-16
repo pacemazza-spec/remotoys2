@@ -10,7 +10,7 @@ const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decod
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)errors.push(r.url())});
  await page.addInitScript(()=>{window.open=url=>{window.__lastOrder=url;return null}});
  await page.goto(base);await page.locator('.collection-index').waitFor();assert.deepEqual((await page.locator('[data-collection-cat]').evaluateAll(xs=>xs.map(x=>x.dataset.collectionCat))).sort(),[...cats].sort());
- const hero=await page.locator('.campaign-credit').getAttribute('href');assert.ok(products.some(p=>hero==='p-'+encodeURIComponent(p.sku)+'.html'));
+ const hero=await page.locator('.campaign-art[href], .campaign-credit').first().getAttribute('href');assert.ok(products.some(p=>hero==='p-'+encodeURIComponent(p.sku)+'.html'));
  for(const im of await page.locator('.campaign-art img,.collection-media img,.feature-photo img').all())await im.evaluate(async x=>{x.loading='eager';await x.decode()});
  await page.locator('.editorial-actions .btn').click();await page.locator('#results .product').first().waitFor();assert.equal(await page.locator('#results .product').count(),products.length);
  const sample=products[0];await page.goto(base+'p-'+encodeURIComponent(sample.sku)+'.html');await page.locator('.detail-copy h1').waitFor();assert.equal(await page.locator('.detail-copy h1').innerText(),sample.nombre);
