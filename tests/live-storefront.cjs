@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decod
  homeContent={};
  await page.goto(base+'catalogo.html');await page.locator('#results .product').first().waitFor();assert.equal(await page.locator('#results .product').count(),3);
  assert.equal(await page.locator('#filter-details').evaluate(x=>x.open),false);
- await page.locator('#filter-details summary').click();await page.locator('#stock-filter').selectOption('available');assert.equal(await page.locator('#results .product').count(),1);assert.ok(page.url().includes('stock=available'));assert.equal(await page.locator('[data-clear-filter=stock]').count(),1);
+ await page.locator('#filter-details > summary').click();await page.locator('#stock-filter').selectOption('available');assert.equal(await page.locator('#results .product').count(),1);assert.ok(page.url().includes('stock=available'));assert.equal(await page.locator('[data-clear-filter=stock]').count(),1);
  await page.reload();await page.locator('#results .product').first().waitFor();assert.equal(await page.locator('#results .product').count(),1);assert.equal(await page.locator('#filter-details').evaluate(x=>x.open),false);
  await page.locator('[data-clear-filter=stock]').click();assert.equal(await page.locator('#results .product').count(),3);assert.equal(await page.locator('#search').evaluate(el=>el===document.activeElement),true);
  await page.locator('#search').fill('Modelo nuevo fixture');await page.waitForFunction(()=>document.querySelectorAll('#results .product').length===1);assert.ok(page.url().includes('q=Modelo'));assert.equal(await page.locator('[data-cat=""] span').textContent(),'1');await page.locator('#clear-active').click();assert.equal(await page.locator('#results .product').count(),3);

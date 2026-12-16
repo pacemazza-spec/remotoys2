@@ -1033,3 +1033,5 @@ body.rt-storefront,body.home-page{background:#f8f8f6}
 
 /* Keep the approved light retail hero readable against older editorial rules. */
 .home-page .campaign-hero .editorial-copy{background:transparent;color:#171819}
+/* The source home renders the real header before JS; retain its logo proportions. */
+.home-page .header .brand img{width:100%;height:auto}
