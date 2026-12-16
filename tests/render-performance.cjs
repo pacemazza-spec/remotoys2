@@ -21,7 +21,7 @@ const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
    await page.goto(base+version+'/'+route,{waitUntil:'commit',timeout:60000});await page.locator(selector).first().waitFor({state:'visible',timeout:60000});
    const shell=await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(Math.round(performance.now()))))));
    const visualTask=page.evaluate(async sel=>{const images=[...document.querySelectorAll(sel)];if(!images.length)throw Error('Missing definitive image '+sel);await Promise.all(images.map(im=>im.decode()));return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(Math.round(performance.now())))))},photos[route]);
-   if(version==='after')await page.locator('body[data-rt-state=ready]').waitFor({state:'attached'});
+   if(version==='after'||await page.locator('body[data-rt-state]').count())await page.locator('body[data-rt-state=ready]').waitFor({state:'attached'});
    const ready=await page.evaluate(()=>Math.round(performance.now())),visual=await visualTask;await page.waitForTimeout(900);
    const metrics=await page.evaluate(()=>({lcp:Math.round(window.__perf.lcp),cls:Number(window.__perf.cls.toFixed(4)),bytes:performance.getEntriesByType('navigation')[0].encodedBodySize+performance.getEntriesByType('resource').filter(x=>x.name.startsWith(location.origin)).reduce((sum,x)=>sum+x.encodedBodySize,0)}));
    const candidate=await page.evaluate(()=>({label:window.__perf.lcpLabel,connected:window.__perf.lcpNode?.isConnected}));lcpCandidates[version].push(candidate);console.log('LCP candidate',width,route,version,candidate);runs[version].push({shell,ready,visual,...metrics});await ctx.close();
