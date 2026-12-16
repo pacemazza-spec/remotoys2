@@ -26,7 +26,8 @@ async function prerender(out,pages,products){
   // preserves the existing dependency order without blocking the first paint.
   const scripts=[];html=html.replace(/<script src="([^"]+)"><\/script>/g,(_m,src)=>{scripts.push('<script defer src="'+src+'"></script>');return ''});
   const firstImage=r.page==='producto'?r.main.match(/<img id="main-img"[^>]*src="([^"]+)"/):r.page==='catalogo'?(r.main.match(/<div class="category-banner-image"><img src="([^"]+)"/)||r.main.match(/<a class="product-pic"[^>]*><img[^>]*src="([^"]+)"/)):null;
-  const preload=firstImage?'<link rel="preload" as="image" href="'+firstImage[1]+'" fetchpriority="high">':'';
+  let preload=firstImage?'<link rel="preload" as="image" href="'+firstImage[1]+'" fetchpriority="high">':'';
+  if(name==='catalogo.html'){const second=[...r.main.matchAll(/<a class="product-pic"[^>]*><img[^>]*src="([^"]+)"/g)][1];if(second)preload+='<link rel="preload" as="image" href="'+second[1]+'" fetchpriority="high">'}
   html=html.replace('</head>',()=>preload+scripts.join('')+'</head>');
   fs.writeFileSync(file,html);total++;
  }
