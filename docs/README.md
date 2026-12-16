@@ -72,3 +72,5 @@ No editar documentos históricos para fingir que un estado posterior existía an
 - [Cierre productivo B2B, finanzas y limpieza GitHub — 2026-12-07](2026-12-07-B2B-FINANCE-RELEASE.md)
 
 - [V11.7 — Motion & Interaction](V117-MOTION.md)
+
+- [V11.7.1 — Carga inicial estable](V1171-STABLE-RENDER.md)
