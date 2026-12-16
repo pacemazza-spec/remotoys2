@@ -25,7 +25,7 @@ async function prerender(out,pages,products){
   // Discover critical scripts and the actual first image during HTML transfer. Ordered defer
   // preserves the existing dependency order without blocking the first paint.
   const scripts=[];html=html.replace(/<script src="([^"]+)"><\/script>/g,(_m,src)=>{scripts.push('<script defer src="'+src+'"></script>');return ''});
-  const firstImage=r.page==='producto'?r.main.match(/<img id="main-img"[^>]*src="([^"]+)"/):r.page==='catalogo'?r.main.match(/<div class="category-banner-image"><img src="([^"]+)"/):null;
+  const firstImage=r.page==='producto'?r.main.match(/<img id="main-img"[^>]*src="([^"]+)"/):r.page==='catalogo'?(r.main.match(/<div class="category-banner-image"><img src="([^"]+)"/)||r.main.match(/<a class="product-pic"[^>]*><img[^>]*src="([^"]+)"/)):null;
   const preload=firstImage?'<link rel="preload" as="image" href="'+firstImage[1]+'" fetchpriority="high">':'';
   html=html.replace('</head>',()=>preload+scripts.join('')+'</head>');
   fs.writeFileSync(file,html);total++;

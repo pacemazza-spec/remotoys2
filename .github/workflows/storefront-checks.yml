@@ -34,7 +34,6 @@ jobs:
       - run: node tests/publication-candidate.cjs
       - run: node --check js/live-catalog.js
       - run: node tests/live-storefront.cjs
-      - run: node tests/prerender-load.cjs
       - run: node tests/live-api.cjs
       - name: Compare cold startup against last verified production
         if: always()
@@ -42,16 +41,11 @@ jobs:
           git worktree add --detach /tmp/remotoys-production c8ad2733fb8aa8d88afbf3743f8254fc56fbe507
           node tests/performance.cjs /tmp/remotoys-production --gate
           cp audit-results/v451/performance.json audit-results/motion/performance-vs-production.json
-      - name: Compare built storefront initial render and live readiness
-        if: always()
-        run: node tests/render-performance.cjs /tmp/remotoys-production
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: remotoys-motion-responsive-performance
-          path: |
-            audit-results/motion/
-            audit-results/prerender/
+          path: audit-results/motion/
           if-no-files-found: ignore
       - name: Compare cold startup against V4.5
         run: |
@@ -68,4 +62,47 @@ jobs:
         with:
           name: remotoys-v45-responsive
           path: audit-results/v45/
+          if-no-files-found: ignore
+
+  prerender:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Validate delivery before JS and after the delayed API
+        run: node tests/prerender-load.cjs ${{ matrix.browser == 'webkit' && '--webkit' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prerender-${{ matrix.browser }}
+          path: audit-results/prerender/
+          if-no-files-found: ignore
+  built-performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Compare built storefront initial render and live readiness
+        run: |
+          git worktree add --detach /tmp/remotoys-production c8ad2733fb8aa8d88afbf3743f8254fc56fbe507
+          node tests/render-performance.cjs /tmp/remotoys-production
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: built-performance
+          path: audit-results/prerender/
           if-no-files-found: ignore
