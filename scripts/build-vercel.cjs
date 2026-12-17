@@ -16,6 +16,11 @@ if (configured) {
 const indexable = process.env.VERCEL_ENV === 'production' && publicBase === 'https://remotoys.cl/';
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
+// Google Search Console ownership file for https://remotoys.cl/ only.
+if (indexable) {
+  const verificationFile = 'google1c9122cf8c4f069e.html';
+  fs.writeFileSync(path.join(out, verificationFile), 'google-site-verification: ' + verificationFile);
+}
 const copy = (name) => {
   const src = path.join(root, name), dest = path.join(out, name);
   if (!fs.existsSync(src)) throw new Error('Missing required public file: ' + name);
