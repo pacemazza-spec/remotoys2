@@ -56,7 +56,7 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
     content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
-    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=12.0.0"></script>'+m.replace(/\?v=[^"]+/, '?v=12.0.0'));
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=12.0.0"></script>'+m.replace(/\?v=[^"]+/, '?v=12.1.0'));
   }
   if(n.endsWith('.html')&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-guides" content="true">');
@@ -88,23 +88,44 @@ function replaceRequired(html,pattern,value,label){
   if(!pattern.test(html))throw Error('Missing editorial template field: '+label);
   return html.replace(pattern,typeof value==='function'?value:()=>value);
 }
+// Queries served by existing canonical pages. Keep generated and shared titles aligned.
+const searchCopy=new Map([
+ ['index.html',['Autos y juguetes a control remoto en Chile','Encuentra autos para derrapar, camiones, excavadoras y lanchas a control remoto. Compara modelos y precios en pesos chilenos y pide por WhatsApp.']],
+ ['catalogo.html',['Catálogo de autos, camiones y juguetes RC','Filtra por precio, tracción o cámara. Compara fotos y características de los modelos a control remoto y consulta disponibilidad por WhatsApp.']],
+ ['categoria-autos-rc.html',['Autos a control remoto y drift en Chile','Compara autos de drift, modelos acrobáticos y deportivos RC. Revisa la escala, las funciones del control y el precio de cada auto.']],
+ ['categoria-camiones-rc.html',['Camiones a control remoto en Chile','Elige entre camiones tolva, transportadores y carros de bomberos a control remoto. Revisa escalas, accesorios y precios.']],
+ ['categoria-construccion-rc.html',['Maquinaria a control remoto y grúas RC','Compara excavadoras, grúas y cargadores frontales. Revisa qué partes se mueven, cuántos canales tiene cada control y cuánto cuesta cada modelo.']],
+ ['categoria-premium-rc.html',['Autos RC 4×4, buggies y monster trucks','Explora vehículos a control remoto para tierra y pista. Compara tracción, suspensión y escala antes de elegir tu modelo RC.']],
+ ['categoria-lanchas-rc.html',['Lanchas a control remoto en Chile','Compara lanchas deportivas a control remoto. Revisa el largo del casco, las características del motor y los accesorios de cada modelo.']],
+ ['categoria-robots-rc.html',['Perros robot y juguetes interactivos RC','Conoce el perro robot a control remoto. Revisa sus movimientos, luces, sonidos y lo que incluye la caja.']],
+ ['categoria-tablets-lcd.html',['Pizarras LCD para dibujar con lápiz','Revisa las fotos, el tamaño de pantalla y los accesorios de la pizarra LCD para dibujar y borrar sin usar papel.']]
+]);
 for(const n of pages){
   const file=path.join(out,n);
   let html=fs.readFileSync(file,'utf8');
   html=html.replace(/data\/productos\.js\?v=[^"']+/g,'data/productos.js?v=12.0.0');
-  html=html.replace(/(<meta name="remotoys-version" content=")[^"]+"/g,(_m,prefix)=>prefix+'12.0.0"');
+  html=html.replace(/(<meta name="remotoys-version" content=")[^"]+"/g,(_m,prefix)=>prefix+'12.1.0"');
   html=html.replace(/<a href="(p-[A-Za-z0-9.-]+\.html)"><b>[^<]*<\/b>/g,(full,url)=>{
     const p=editorialByPath.get(url);
     return p?'<a href="'+url+'"><b>'+escEditorial(p.nombre)+'</b>':full;
   });
+  if(searchCopy.has(n)){
+    const [title,description]=searchCopy.get(n);
+    const heading=escEditorial(title+' | Remotoys');
+    html=replaceRequired(html,/<title>[^<]*<\/title>/,'<title>'+heading+'</title>',n);
+    for(const [key,value] of [['property="og:title"',heading],['property="og:description"',escEditorial(description)],['name="description"',escEditorial(description)]]){
+      html=replaceRequired(html,new RegExp('<meta '+key+' content="[^"]*">'),'<meta '+key+' content="'+value+'">',n);
+    }
+  }
   const p=editorialByPath.get(n);
   if(p){
     const name=escEditorial(p.nombre),desc=escEditorial(p.descripcion);
-    const short=escEditorial(p.destacado+' Consulta precio, disponibilidad y despacho en Remotoys Chile.');
+    const searchTitle=escEditorial(p.nombre+' · '+p.sku+' | Remotoys');
+    const short=escEditorial(p.nombre+'. '+p.destacado);
     html=replaceRequired(html,/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+short+'">',n+' description');
     html=replaceRequired(html,/<meta property="og:description" content="[^"]*">/,'<meta property="og:description" content="'+short+'">',n+' og description');
-    html=replaceRequired(html,/<meta property="og:title" content="[^"]*">/,'<meta property="og:title" content="'+name+' | Remotoys">',n+' og title');
-    html=replaceRequired(html,/<title>[^<]*<\/title>/,'<title>'+name+' | Remotoys</title>',n+' title');
+    html=replaceRequired(html,/<meta property="og:title" content="[^"]*">/,'<meta property="og:title" content="'+searchTitle+'">',n+' og title');
+    html=replaceRequired(html,/<title>[^<]*<\/title>/,'<title>'+searchTitle+'</title>',n+' title');
     html=replaceRequired(html,/<h1>[^<]*<\/h1><p>[\s\S]*?<\/p>/,'<h1>'+name+'</h1><p>'+desc+'</p>',n+' product copy');
     html=replaceRequired(html,/<img width="480" src="[^"]+" alt="[^"]*"\s*\/?\s*>/,'<img width="480" src="'+escEditorial(p.imagenes[0])+'" alt="'+name+'">',n+' product image');
     html=replaceRequired(html,/<meta property="og:image" content="[^"]*">/,'<meta property="og:image" content="'+escEditorial(publicBase+p.imagenes[0])+'">',n+' OG image');

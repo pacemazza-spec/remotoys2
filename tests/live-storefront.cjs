@@ -22,6 +22,21 @@ const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decod
   if(u.pathname.includes('/object/sign/rt-catalog-drafts/'))return r.fulfill({status:200,contentType:'image/webp',headers:h,body:fs.readFileSync(p.imagenes[0])});
   return r.abort();
  });
+ for(const [status,expected] of [['unknown',null],['available','InStock'],['sold_out','OutOfStock']]){
+  data=rows.map(x=>x.sku===p.sku?{...x,disponibilidad:status}:x);
+  await page.goto(base+'p-BC1043.html');
+  await page.locator('body[data-rt-state=ready]').waitFor();
+  assert.ok((await page.title()).includes(p.sku));
+  const graph=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
+  const offer=graph['@graph'].find(x=>x.sku===p.sku).offers;
+  if(!expected)assert.equal(offer,undefined);
+  else {
+   assert.equal(offer.availability,'https://schema.org/'+expected);
+   assert.equal(offer.price,34567);
+   assert.equal(offer.priceCurrency,'CLP');
+  }
+ }
+ data=rows;
  homeContent={title:'Portada administrada fixture',lead:'Texto de campaña fixture',cta:'Ver modelos',hero_sku:newP.sku,hero_photo:0,hero_banner:banner,hero_banner_alt:'Banner de portada fixture',featured_skus:[newP.sku],sections:['featured','categories']};
  await page.goto(base+'index.html');await page.locator('body[data-rt-state=ready],body[data-rt-state=offline]').waitFor();await page.locator('.editorial-copy h1').waitFor();assert.equal(await page.locator('.editorial-copy h1').innerText(),'Portada administrada fixture');await page.locator('.campaign-hero .catalog-photo img').evaluate(i=>i.decode());assert.match(await page.locator('.campaign-hero .catalog-photo img').getAttribute('src'),/rt-category-banners/);assert.equal(await page.locator('.campaign-hero .catalog-photo img').getAttribute('alt'),'Banner de portada fixture');assert.equal(await page.locator('.editorial-feature').count(),0);assert.equal(await page.locator('.budget-strip').count(),0);assert.equal(await page.locator('.collection-index').count(),1);assert.equal(await page.locator('main > .section').first().locator('h2').innerText(),'Productos destacados');assert.equal(await page.locator('main > .section').first().locator('.product').count(),1);
  homeContent={};
@@ -41,6 +56,12 @@ const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decod
  await page.reload();await page.locator('body[data-rt-state=ready],body[data-rt-state=offline]').waitFor();await page.locator('#checkout-form').waitFor();assert.match(await page.locator('.totals').innerText(),/54[.,]321/);
  assert.equal(await page.locator('[name=nombre],[name=telefono],[name=notas]').count(),0);await page.locator('[name=modalidad]').selectOption({label:'Despacho a coordinar'});await page.locator('[name=region]').selectOption({label:'Valparaíso'});await page.locator('[name=comuna]').fill('Viña del Mar');await page.locator('.checkout-coupon summary').click();await page.locator('[name=coupon]').fill('FIXTURE');assert.equal(await page.locator('#quote-order').count(),0);await page.getByText('Cotización calculada.',{exact:true}).waitFor();assert.match(await page.locator('.totals').innerText(),/5[.,]432/);assert.match(await page.locator('.totals').innerText(),/51[.,]889/);assert.match(await page.locator('.totals').innerText(),/7[.,]5 kg/);
  await page.evaluate(()=>{window.open=url=>{window.__sent=url;return null}});await page.locator('#checkout-form button[type=submit]').click();await page.locator('#wa-fallback').waitFor({state:'visible'});const sent=decodeURIComponent(await page.evaluate(()=>window.__sent));assert.match(sent,/Descuento FIXTURE/);assert.match(sent,/Total estimado/);assert.doesNotMatch(sent,/Nombre:|Teléfono:|Observaciones:/);assert.match(sent,/Referencia de solicitud web: [0-9a-f-]{36}/);
+ const events=await page.evaluate(()=>window.dataLayer);
+ assert.ok(!events.some(x=>x.event==='purchase'));
+ const request=events.find(x=>x.event==='whatsapp_order_request');
+ assert.equal(request.ecommerce.items[0].item_id,newP.sku);
+ assert.equal(request.ecommerce.items[0].price,54321);
+ assert.equal(request.ecommerce.currency,'CLP');
  await page.locator('[name=coupon]').fill('INVALID');await page.getByText('Código no válido para este pedido.',{exact:true}).waitFor();assert.equal(await page.locator('#wa-fallback').isHidden(),true);
 
  await page.goto(base+'p-'+original.find(x=>!rows.some(y=>y.sku===x.sku)).sku+'.html');await page.locator('body[data-rt-state=ready],body[data-rt-state=offline]').waitFor();await page.getByText('Producto no disponible',{exact:true}).waitFor();
