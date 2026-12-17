@@ -122,7 +122,8 @@ for(const n of pages){
     const p=editorialByPath.get(url);
     return p?'<a href="'+url+'"><b>'+escEditorial(p.nombre)+'</b>':full;
   });
-  if(searchCopy.has(n)){
+  // Retired categories keep their noindex placeholder after a catalog rename.
+  if(searchCopy.has(n)&&html.includes('js/site.js?')){
     const [title,description]=searchCopy.get(n);
     const heading=escEditorial(title+' | Remotoys');
     html=replaceRequired(html,/<title>[^<]*<\/title>/,'<title>'+heading+'</title>',n);
