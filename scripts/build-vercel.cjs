@@ -29,6 +29,7 @@ const copy = (name) => {
 };
 const pages = fs.readdirSync(root).filter(n => /^(?:index|catalogo|producto|carrito|checkout|comparador|nosotros|contacto|privacidad|404|p-[A-Za-z0-9.-]+|categoria-[a-z0-9-]+)\.html$/.test(n));
 for (const n of pages) copy(n);
+if(indexable)for(const asset of ["js/analytics.js","css/analytics.css"])copy(asset);
 for (const n of ['css/site.css','js/site.js','js/photo-review.js','js/live-catalog.js','js/motion.js','js/gift-engine.js','js/gift-assistant.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/product-placeholder.svg','assets/logo-dark.png','assets/favicon-64.png','assets/campana/hero-remotoys.webp','assets/campana/hero-no16106-440.webp','assets/campana/hero-no16106-560.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/catalog-review.js','admin/sku-import.js','admin/backup.js','admin/config.js','sitemap.xml','mayoristas/index.html','mayoristas/acceso.html','mayoristas/portal.js']) copy(n);
 // Vercel may serve the directory index at /admin without a trailing slash.
 // Anchor same-origin admin dependencies to the deployment root. The source
@@ -62,6 +63,18 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
     content=content.replace('<head>','<head><meta name="remotoys-guides" content="true">');
     content=content.replace('<script src="js/site.js?', '<script src="js/photo-review.js?v=12.0.0"></script><script src="js/site.js?');
     content=content.replace(/<link[^>]+href="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>/g,"");
+  }
+  if(indexable&&(content.includes('js/site.js?')||n==='privacidad.html')){
+    content=content.replace('</head>','<link rel="stylesheet" href="css/analytics.css?v=1"></head>');
+    if(n==='privacidad.html'){
+      content=content.replace('</body>','<script defer src="js/analytics.js?v=1"></script></body>')
+        .replace('<h2>Navegación y almacenamiento local</h2>','<section id="medicion"><h2>Medición opcional</h2><p>Si aceptas, Google Analytics utiliza cookies para medir visitas, productos vistos, uso del carrito e intentos de pedir por WhatsApp. Google recibe datos de navegación y del dispositivo. Puedes cambiar tu elección en este navegador en cualquier momento. Al rechazarla se detiene la medición futura.</p><p id="rt-preference" aria-live="polite"></p></section><h2>Navegación y almacenamiento local</h2>');
+    }else{
+      const endpoints=' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com';
+      content=content.replace('script-src &#39;self&#39;;','script-src &#39;self&#39; https://www.googletagmanager.com;')
+        .replace(/((?:img|connect)-src &#39;self&#39;[^;]*);/g,'$1'+endpoints+';')
+        .replace('<script src="js/site.js?', '<script src="js/analytics.js?v=1"></script><script src="js/site.js?');
+    }
   }
   if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=12.0.0');
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');

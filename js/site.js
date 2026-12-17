@@ -82,7 +82,7 @@ function technical(p){
 const matchesFeature=(p,f)=>{if(!f)return true;const a=technical(p);return ({speed:a.speed!==null,traction:['4x4','4WD','6WD'].includes(a.traction),camera:a.camera,spray:a.spray,drift:a.drift,lights:a.lights,construction:p.categoria==='Construcción RC',water:p.categoria==='Lanchas RC'})[f]===true};
 const chips=p=>{const a=technical(p),v=[];if(a.speed!==null)v.push(a.speed.toLocaleString('es-CL')+' km/h');if(a.traction)v.push(a.traction==='4x4'?'4×4':a.traction);if(a.channels)v.push(a.channels+' canales');if(a.camera)v.push('Cámara');if(a.drift)v.push('Drift');if(a.scale)v.push(a.scale);if(a.spray)v.push('Spray');if(a.lights)v.push('Luces');if(a.motor)v.push(a.motor);return [...new Set(v)].slice(0,3)};
 const chipHTML=p=>'<div class="feature-chips">'+chips(p).map(x=>'<span>'+E(x)+'</span>').join('')+'</div>';
-// No personal fields, ad identifiers, checkout form data or external scripts.
+// Keep form fields and customer details out of retail event payloads.
 function track(event,details={}){
  const lines=details.sku?[[details.sku,details.quantity||1]]:Object.entries(cart);
  const items=lines.filter(([sku])=>bySku[sku]).map(([sku,quantity])=>{
@@ -92,7 +92,7 @@ function track(event,details={}){
  const ecommerce={currency:'CLP',value:details.value,items};
  window.dataLayer=window.dataLayer||[];
  if(Array.isArray(window.dataLayer))window.dataLayer.push({ecommerce:null},{event,...details,ecommerce});
- window.dispatchEvent(new CustomEvent('remotoys:event',{detail:{event,...details}}));
+ window.dispatchEvent(new CustomEvent('remotoys:event',{detail:{event,...details,ecommerce}}));
 }
 function updateProductSchema(p){
  if(!live||!document.body.dataset.sku)return;
