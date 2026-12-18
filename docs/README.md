@@ -79,3 +79,5 @@ No editar documentos históricos para fingir que un estado posterior existía an
 - [V12.2 — Editorial retail](V122-STOREFRONT-EDITORIAL.md)
 
 - [V13.0 — Retail experience](V130-RETAIL-EXPERIENCE.md)
+
+- [V13.1 — Media y merchandising](V131-MEDIA-MERCHANDISING.md)
