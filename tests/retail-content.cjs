@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),cp=require('node:child_process');
+cp.execFileSync(process.execPath,['scripts/build-vercel.cjs'],{env:{...process.env,VERCEL_ENV:'preview'},stdio:'inherit'});
+const products=JSON.parse(fs.readFileSync('data/productos.json')),review=require('../js/photo-review.js'),read=sku=>fs.readFileSync(path.join('dist','p-'+sku+'.html'),'utf8'),escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(const p of products){
+ const h=read(p.sku),r=review.apply(p);
+ for(const item of [p.descripcion,...p.incluye])assert.ok(h.includes(escape(item)),p.sku+' content missing');
+ assert.ok(h.includes('class="rt-spec-table"')&&h.includes('class="rt-box-contents"'));
+ assert.ok(h.includes('src="'+r.imagenes[0]+'"'),p.sku+' reviewed image retained');
+ const story=h.match(/<div class="rt-story-photo"><img src="([^"]+)"/)?.[1];if(story)assert.ok(r.imagenes.includes(story)&&story!==r.imagenes[0],p.sku+' story photo must be same model and not first');
+ assert.ok(h.includes('data-detail-step="-1"')&&h.includes('data-detail-step="1"'));
+ assert.match(h,/data-add="[^"]+" data-detail="1" disabled/,'pending state cannot buy');
+}
+assert.match(read('9008D'),/<dd>11 canales<\/dd>/);assert.doesNotMatch(read('9008D'),/<dd>24 canales<\/dd>/);
+const home=fs.readFileSync('dist/index.html','utf8'),thumbs=[...home.matchAll(/src="(assets\/productos\/thumbs\/[^"]+)"/g)].map(x=>x[1]);
+assert.equal(thumbs.length,7);for(const t of thumbs){assert.ok(fs.existsSync(path.join('dist',t)));assert.ok(fs.statSync(path.join('dist',t)).size<fs.statSync(path.join('dist',t.replace('/thumbs/','/'))).size);}
+assert.ok(fs.statSync('dist/assets/logo-store.webp').size<fs.statSync('dist/assets/logo.png').size);
+console.log('PASS: '+products.length+' product stories, actual reviewed photos, box contents, quantity controls, pending order safety and 7 smaller collection images.');

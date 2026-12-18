@@ -77,3 +77,5 @@ No editar documentos históricos para fingir que un estado posterior existía an
 - [V11.8 — Portada y catálogo](V118-STORE.md)
 
 - [V12.2 — Editorial retail](V122-STOREFRONT-EDITORIAL.md)
+
+- [V13.0 — Retail experience](V130-RETAIL-EXPERIENCE.md)
