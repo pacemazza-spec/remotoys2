@@ -12,7 +12,7 @@ async function prerender(out,pages,products){
   const body=html.match(/<body\b[^>]*>/)?.[0];if(!body)throw Error('Missing body '+name);
   const dataset={};for(const key of ['sku','category']){const m=body.match(new RegExp('data-'+key+'="([^"]*)"'));if(m)dataset[key]=m[1].replace(/&amp;/g,'&')}
   const location=new URL('https://remotoys.invalid/'+name),document={currentScript:null,body:{dataset},querySelector:q=>q.includes('remotoys-guides')?{}:null,addEventListener(){}};
-  const window={PRODUCTOS:JSON.parse(snapshot),RT_PRERENDER:true,addEventListener(){}};
+  const window={PRODUCTOS:JSON.parse(snapshot),RT_PRERENDER:true,RTPhotoReview:require(path.join(out,'js/photo-review.js')),addEventListener(){}};
   const context=vm.createContext({window,document,location,URL,URLSearchParams,matchMedia:()=>({matches:false,addEventListener(){}}),localStorage:{getItem:()=>null},sessionStorage:{getItem:()=>null,setItem(){}},console});
   await script.runInContext(context,{timeout:1000});
   const r=window.RT_PRERENDER_RESULT;if(!r?.header||!r.main||!r.footer)throw Error('Missing initial layout '+name);

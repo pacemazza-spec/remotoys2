@@ -1,0 +1,15 @@
+# V13.1 — catálogo más ligero y selección visual, 17-12-2026 (Chile)
+
+## Baseline y alcance
+Main/producción V13.0.1: 3bed1c704c68de8e4015a39fa4eb742d81c581b5, despliegue READY dpl_EeV3pi5PCgt7nSuKWBR6k8bLiN21; dos workflows del SHA en verde (50207729616 y 50207729640). Supabase remoto: 19 migraciones, última 20261208005336; consulta de historial, sin mutación. Copia local V13.0.1: tree 11b3b0fdfa072915e7a2c949599efaf71a77c245. Sin cambios de datos, precios, ventas, autenticación o integraciones.
+
+## Dirección
+Aplicación de Taste Skill como revisión del ecommerce existente, respetando excepciones AGENTS.md: fotografías del SKU real, control remoto, Archivo, naranja #F79817 y carbón, sin nueva dependencia o animación. Revisadas las 160+ vistas del catálogo en hojas de contacto; sin incorporar fotografías ajenas ni cambiar los originales. La imagen editorial se elige por SKU de entre las fotos aprobadas, preferentemente uso o detalle; algunas contienen texto del proveedor. Si el CMS cambia las imágenes, la selección se verifica contra la lista actual y cae a la siguiente vista existente; no se deducen claims nuevos.
+- 25 versiones WebP de tarjetas, máximo 440 px, creadas solo cuando son más livianas; 1.465.874 → 578.244 bytes agregados de originales equivalentes (60,6% menos). Las fotos principales de fichas y zoom conservan originales. Las fotos del CMS sin derivada conservan su URL exacta.
+- 34 tiras de miniaturas, 128×128 por vista, contienen todas las imágenes originales del SKU sin recorte de producto, 9.512.364 → 534.184 bytes sumados en los conjuntos de miniaturas; estas cifras no son tiempos ni transferencias de página completa. Cada botón usa el índice exacto de su fuente; el orden de la galería y el zoom siguen los datos publicados en vivo. Los enlaces con fotografías reemplazadas por CMS caen a la imagen original. SSR y cliente comparten las reglas. Regeneración opcional: `python scripts/retail-media.py` (Pillow solo para desarrollo, no envío a terceros ni dependencia de runtime).
+- Recomendar camiones/maquinaria de escala declarada idéntica, excluyendo agotados; no implica compatibilidad o accesorios intercambiables, ni descuentos o stock inventado.
+- En móvil, botón de filtros muestra cantidad de resultados, cierra panel, enfoca el contador y mantiene filtros/orden/búsqueda. Tiras de galería con desplazamiento desde el primer elemento incluso a 320 px.
+- No alterar checkout, Analytics, precios, existencias o fuentes. Sin pedidos reales.
+
+## Validación
+Pruebas estáticas extendidas para correspondencia exacta de imagen y fallback, tamaños, escala, SSR, controles y datos. Pruebas browser reforzadas para geometría de cada miniatura, interacción móvil, foco y enlace complementario. Mantener CI de performance y comparar con baseline sin relajar umbrales. Local Chromium sigue ausente; render de navegador reportado solo tras CI y vista de preview; iPhone físico no validado. Desplegar tras CI verde, verificar dominio V13.1.0, rollback disponible a baseline V13.0.1.
