@@ -5,7 +5,7 @@ from PIL import Image, ImageOps, ImageDraw
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 OUT=ROOT/'audit-results'/'media-review'
 OUT.mkdir(parents=True,exist_ok=True)
-ALLOWED={'yeshinrc.com','www.enoze.net','www.suchiyu.com'}
+ALLOWED={'yeshinrc.com','www.enoze.net','www.suchiyu.com','www.dilsontoy.com','image.made-in-china.com'}
 LIMIT=8*1024*1024
 Image.MAX_IMAGE_PIXELS=30_000_000
 def valid(url):
