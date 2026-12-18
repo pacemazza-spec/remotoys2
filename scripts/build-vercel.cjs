@@ -57,11 +57,11 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
     content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
-    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=12.0.0"></script>'+m.replace(/\?v=[^"]+/, '?v=13.1.1'));
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=12.0.0"></script>'+m.replace(/\?v=[^"]+/, '?v=13.1.2'));
   }
   if(n.endsWith('.html')&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-guides" content="true">');
-    content=content.replace('<script src="js/site.js?', '<script src="js/photo-review.js?v=13.1.1"></script><script src="js/site.js?');
+    content=content.replace('<script src="js/site.js?', '<script src="js/photo-review.js?v=13.1.2"></script><script src="js/site.js?');
     content=content.replace(/<link[^>]+href="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>/g,"");
   }
   if(indexable&&(content.includes('js/site.js?')||n==='privacidad.html')){
@@ -76,7 +76,7 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
         .replace('<script src="js/site.js?', '<script src="js/analytics.js?v=1"></script><script src="js/site.js?');
     }
   }
-  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=13.1.1');
+  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=13.1.2');
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
   if (n.endsWith('.html') && (!indexable || /^(?:carrito|checkout|comparador|producto|404)\.html$/.test(n))) {
     content = content.replace(/<meta name="robots"[^>]*>/gi,'');
@@ -117,7 +117,7 @@ for(const n of pages){
   const file=path.join(out,n);
   let html=fs.readFileSync(file,'utf8');
   html=html.replace(/data\/productos\.js\?v=[^"']+/g,'data/productos.js?v=12.0.0');
-  html=html.replace(/(<meta name="remotoys-version" content=")[^"]+"/g,(_m,prefix)=>prefix+'13.1.1"');
+  html=html.replace(/(<meta name="remotoys-version" content=")[^"]+"/g,(_m,prefix)=>prefix+'13.1.2"');
   html=html.replace(/<a href="(p-[A-Za-z0-9.-]+\.html)"><b>[^<]*<\/b>/g,(full,url)=>{
     const p=editorialByPath.get(url);
     return p?'<a href="'+url+'"><b>'+escEditorial(p.nombre)+'</b>':full;
