@@ -83,3 +83,5 @@ No editar documentos históricos para fingir que un estado posterior existía an
 - [V13.1 — Media y merchandising](V131-MEDIA-MERCHANDISING.md)
 
 - [V13.1.1 — Tarjetas y ampliación de catálogo](V1311-CARD-MEDIA.md)
+
+- [V13.1.2 — claridad de datos técnicos](V1312-METRIC-CLARITY.md)

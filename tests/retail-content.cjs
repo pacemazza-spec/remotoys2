@@ -6,12 +6,15 @@ for(const p of products){
  const h=read(p.sku),r=review.apply(p);
  for(const item of [p.descripcion,...p.incluye])assert.ok(h.includes(escape(item)),p.sku+' content missing');
  assert.ok(h.includes('class="rt-spec-table"')&&h.includes('class="rt-box-contents"'));
+ const metrics=h.match(/<dl class="detail-metrics">(.*?)<\/dl>/)?.[1]||'', labels=[...metrics.matchAll(/<dt>(.*?)<\/dt>/g)].map(m=>m[1]);assert.equal(new Set(labels).size,labels.length,p.sku+' duplicate metric labels');
+ const channels=metrics.match(/<dd>(\d+) canales<\/dd>/)?.[1];if(channels)assert.ok(!metrics.includes('<dd>'+channels+' funciones</dd>'),p.sku+' duplicate control values');
  assert.ok(h.includes('src="'+r.imagenes[0]+'"'),p.sku+' reviewed image retained');
  const story=h.match(/<div class="rt-story-photo"><img src="([^"]+)"/)?.[1];if(story)assert.ok(r.imagenes.includes(story)&&story!==r.imagenes[0],p.sku+' story photo must be same model and not first');assert.equal(story,review.story(r),p.sku+' curated photo');
  for(const src of r.imagenes){const tile=review.tile(r,src);assert.ok(tile&&fs.existsSync(path.join('dist',tile.src)));assert.equal(p.imagenes[tile.index],src);assert.ok(h.includes('--rt-tiles:'+tile.count+';--rt-tile:'+tile.index));}
  assert.ok(h.includes('data-detail-step="-1"')&&h.includes('data-detail-step="1"'));
  assert.match(h,/data-add="[^"]+" data-detail="1" disabled/,'pending state cannot buy');
 }
+for(const sku of ['BC1045','BC1057']){const m=read(sku).match(/<dl class="detail-metrics">(.*?)<\/dl>/)[1];assert.match(m,/<dd>9 canales<\/dd>/);assert.doesNotMatch(m,/<dd>9 funciones<\/dd>/);assert.match(m,/<dd>2,4 GHz<\/dd>/);}
 assert.match(read('9008D'),/<dd>11 canales<\/dd>/);assert.doesNotMatch(read('9008D'),/<dd>24 canales<\/dd>/);
 for(const sku of ['BC1043','BC1045','BC1047']){
  const p=products.find(x=>x.sku===sku),entry=review.supplement[sku],base=entry.base.map(n=>'assets/productos/'+sku+'-'+n+'.webp'),extra=entry.extra.map(n=>'assets/productos/'+sku+'-'+n+'.webp');
