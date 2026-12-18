@@ -13,7 +13,16 @@ for(const p of products){
  assert.match(h,/data-add="[^"]+" data-detail="1" disabled/,'pending state cannot buy');
 }
 assert.match(read('9008D'),/<dd>11 canales<\/dd>/);assert.doesNotMatch(read('9008D'),/<dd>24 canales<\/dd>/);
+for(const sku of ['BC1043','BC1045','BC1047']){
+ const p=products.find(x=>x.sku===sku),entry=review.supplement[sku],base=entry.base.map(n=>'assets/productos/'+sku+'-'+n+'.webp'),extra=entry.extra.map(n=>'assets/productos/'+sku+'-'+n+'.webp');
+ assert.deepEqual(review.apply({...p,imagenes:base}).imagenes,review.apply(p).imagenes,'unchanged live gallery receives approved supplements');
+ const changed={...p,imagenes:['https://example.invalid/custom.webp',...base.slice(1)]};assert.ok(extra.every(src=>!review.apply(changed).imagenes.includes(src)),'CMS replaces gallery without resurrecting supplemental media');
+ assert.match(read(sku),/Fotos adicionales: Catálogo (BM|Yeshin)/);
+}
 const home=fs.readFileSync('dist/index.html','utf8'),thumbs=[...home.matchAll(/src="(assets\/productos\/thumbs\/[^"]+)"/g)].map(x=>x[1]);
+assert.match(home,/data-add="BC1043" aria-label="[^"]+" disabled/,'pending card visibly reserves add without enabling it');
+assert.match(home,/max=25000[^>]*><span>Hasta<\/span> <strong>\$25\.000<\/strong>/);
+assert.doesNotMatch(home,/class="btn product-view"[^>]*>Ver modelo/);
 assert.equal(thumbs.length,7);for(const t of thumbs){assert.ok(fs.existsSync(path.join('dist',t)));assert.ok(fs.statSync(path.join('dist',t)).size<fs.statSync(path.join('dist',t.replace('/thumbs/','/'))).size);}
 assert.ok(fs.statSync('dist/assets/logo-store.webp').size<fs.statSync('dist/assets/logo.png').size);
 for(const [name] of Object.entries(review.cardVariants)){const source='assets/productos/'+name,variant=review.card(source);assert.notEqual(source,variant);assert.ok(fs.statSync('dist/'+variant).size<fs.statSync('dist/'+source).size)}

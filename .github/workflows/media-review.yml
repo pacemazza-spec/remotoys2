@@ -1,7 +1,7 @@
 name: Product media review
 on:
   push:
-    branches: ['enhancement/v81-media']
+    branches: ['enhancement/v81-media', 'enhancement/v13-1-1-card-media']
     paths: ['data/media-candidates.json','scripts/collect-product-media.py','.github/workflows/media-review.yml']
 permissions:
   contents: read
