@@ -30,7 +30,7 @@ const copy = (name) => {
 const pages = fs.readdirSync(root).filter(n => /^(?:index|catalogo|producto|carrito|checkout|comparador|nosotros|contacto|privacidad|404|p-[A-Za-z0-9.-]+|categoria-[a-z0-9-]+)\.html$/.test(n));
 for (const n of pages) copy(n);
 if(indexable)for(const asset of ["js/analytics.js","css/analytics.css"])copy(asset);
-for (const n of ['css/site.css','css/home.css','js/site.js','js/photo-review.js','js/live-catalog.js','js/motion.js','js/gift-engine.js','js/gift-assistant.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/logo-store.webp','assets/fonts','assets/product-placeholder.svg','assets/logo-dark.png','assets/favicon-64.png','assets/campana/hero-remotoys.webp','assets/campana/hero-no16106-440.webp','assets/campana/hero-no16106-560.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/catalog-review.js','admin/sku-import.js','admin/backup.js','admin/config.js','sitemap.xml','mayoristas/index.html','mayoristas/acceso.html','mayoristas/portal.js']) copy(n);
+for (const n of ['css/site.css','css/home.css','js/site.js','js/photo-review.js','js/live-catalog.js','js/motion.js','js/gift-engine.js','js/gift-assistant.js','vendor/anime/anime.esm.min.js','vendor/anime/LICENSE.md','assets/logo.png','assets/logo-store.webp','assets/fonts','assets/product-placeholder.svg','assets/logo-dark.png','assets/favicon-64.png','assets/brand','favicon.ico','assets/campana/hero-remotoys.webp','assets/campana/hero-no16106-440.webp','assets/campana/hero-no16106-560.webp','assets/productos','data/productos.json','data/productos.js','admin/index.html','admin/admin.css','admin/admin.js','admin/catalog-review.js','admin/sku-import.js','admin/backup.js','admin/config.js','sitemap.xml','mayoristas/index.html','mayoristas/acceso.html','mayoristas/portal.js']) copy(n);
 // Vercel may serve the directory index at /admin without a trailing slash.
 // Anchor same-origin admin dependencies to the deployment root. The source
 // HTML stays portable for GitHub Pages and local development.
@@ -57,11 +57,11 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
   if(n.endsWith('.html')&&liveStorefront&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-live-catalog" content="true">');
     content=content.replace('connect-src &#39;self&#39;;','connect-src &#39;self&#39; https://coydlvqpjqoefzktuskj.supabase.co;').replace('img-src &#39;self&#39; data:;','img-src &#39;self&#39; data: https://coydlvqpjqoefzktuskj.supabase.co;');
-    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=12.0.0"></script>'+m.replace(/\?v=[^"]+/, '?v=13.1.2'));
+    content=content.replace(/<script src="js\/site\.js\?[^"]+"><\/script>/,m=>'<script src="js/storefront-config.js?v=7.9"></script><script src="js/live-catalog.js?v=12.0.0"></script>'+m.replace(/\?v=[^"]+/, '?v=13.2.0'));
   }
   if(n.endsWith('.html')&&content.includes('js/site.js?')){
     content=content.replace('<head>','<head><meta name="remotoys-guides" content="true">');
-    content=content.replace('<script src="js/site.js?', '<script src="js/photo-review.js?v=13.1.2"></script><script src="js/site.js?');
+    content=content.replace('<script src="js/site.js?', '<script src="js/photo-review.js?v=13.2.0"></script><script src="js/site.js?');
     content=content.replace(/<link[^>]+href="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>/g,"");
   }
   if(indexable&&(content.includes('js/site.js?')||n==='privacidad.html')){
@@ -76,7 +76,7 @@ for (const n of [...pages,'js/site.js','sitemap.xml']) {
         .replace('<script src="js/site.js?', '<script src="js/analytics.js?v=1"></script><script src="js/site.js?');
     }
   }
-  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=13.1.2');
+  if(n.endsWith('.html'))content=content.replace(/css\/site\.css\?v=[^"']+/g,'css/site.css?v=13.2.0');
   if (n === '404.html') content = content.replaceAll('/remotoys2/','/');
   if (n.endsWith('.html') && (!indexable || /^(?:carrito|checkout|comparador|producto|404)\.html$/.test(n))) {
     content = content.replace(/<meta name="robots"[^>]*>/gi,'');
@@ -103,8 +103,8 @@ function replaceRequired(html,pattern,value,label){
 }
 // Queries served by existing canonical pages. Keep generated and shared titles aligned.
 const searchCopy=new Map([
- ['index.html',['Autos y juguetes a control remoto en Chile','Encuentra autos para derrapar, camiones, excavadoras y lanchas a control remoto. Compara modelos y precios en pesos chilenos y pide por WhatsApp.']],
- ['catalogo.html',['Catálogo de autos, camiones y juguetes RC','Filtra por precio, tracción o cámara. Compara fotos y características de los modelos a control remoto y consulta disponibilidad por WhatsApp.']],
+ ['index.html',['Remotoys Chile | Autos y maquinaria a control remoto','Tienda chilena de radiocontrol: autos RC, drift, camiones, excavadoras y lanchas. Compara modelos, precios y características. Coordina tu pedido por WhatsApp.']],
+ ['catalogo.html',['Catálogo RC: autos, camiones y maquinaria','Explora autos a control remoto, drift, camiones, excavadoras y lanchas RC. Filtra por precio y funciones; consulta tu modelo por WhatsApp.']],
  ['categoria-autos-rc.html',['Autos a control remoto y drift en Chile','Compara autos de drift, modelos acrobáticos y deportivos RC. Revisa la escala, las funciones del control y el precio de cada auto.']],
  ['categoria-camiones-rc.html',['Camiones a control remoto en Chile','Elige entre camiones tolva, transportadores y carros de bomberos a control remoto. Revisa escalas, accesorios y precios.']],
  ['categoria-construccion-rc.html',['Maquinaria a control remoto y grúas RC','Compara excavadoras, grúas y cargadores frontales. Revisa qué partes se mueven, cuántos canales tiene cada control y cuánto cuesta cada modelo.']],
@@ -117,7 +117,7 @@ for(const n of pages){
   const file=path.join(out,n);
   let html=fs.readFileSync(file,'utf8');
   html=html.replace(/data\/productos\.js\?v=[^"']+/g,'data/productos.js?v=12.0.0');
-  html=html.replace(/(<meta name="remotoys-version" content=")[^"]+"/g,(_m,prefix)=>prefix+'13.1.2"');
+  html=html.replace(/(<meta name="remotoys-version" content=")[^"]+"/g,(_m,prefix)=>prefix+'13.2.0"');
   html=html.replace(/<a href="(p-[A-Za-z0-9.-]+\.html)"><b>[^<]*<\/b>/g,(full,url)=>{
     const p=editorialByPath.get(url);
     return p?'<a href="'+url+'"><b>'+escEditorial(p.nombre)+'</b>':full;
@@ -125,7 +125,7 @@ for(const n of pages){
   // Retired categories keep their noindex placeholder after a catalog rename.
   if(searchCopy.has(n)&&html.includes('js/site.js?')){
     const [title,description]=searchCopy.get(n);
-    const heading=escEditorial(title+' | Remotoys');
+    const heading=escEditorial(n==='index.html'?title:title+' | Remotoys');
     html=replaceRequired(html,/<title>[^<]*<\/title>/,'<title>'+heading+'</title>',n);
     for(const [key,value] of [['property="og:title"',heading],['property="og:description"',escEditorial(description)],['name="description"',escEditorial(description)]]){
       html=replaceRequired(html,new RegExp('<meta '+key+' content="[^"]*">'),'<meta '+key+' content="'+value+'">',n);
@@ -176,4 +176,5 @@ fs.writeFileSync(landing,wholesale);
 const mapFile=path.join(out,'sitemap.xml');
 fs.writeFileSync(mapFile,fs.readFileSync(mapFile,'utf8').replace('</urlset>','<url><loc>'+publicBase+'mayoristas/</loc></url>\n</urlset>'));
 if(indexable)fs.appendFileSync(path.join(out,'llms.txt'),'\n## Venta mayorista\n- [Mayoristas]('+publicBase+'mayoristas/): acceso comercial aprobado; lista privada, 10 unidades combinables, IVA incluido.\n');
+require('./search-presence.cjs').enhance({out,publicBase,indexable,products});
 require('./prerender-storefront.cjs').prerender(out,pages,products).then(()=>console.log('Vercel output: '+pages.length+' storefront pages, '+products.length+' products, admin shell. Indexable: '+indexable)).catch(e=>{console.error(e);process.exitCode=1});
