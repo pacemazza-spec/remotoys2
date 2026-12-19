@@ -82,7 +82,14 @@ function enhance({out,publicBase,indexable,products}){
   const page=originalPage||{'@type':pageType};
   Object.assign(page,{'@id':url+'#page',url,name:title,description:desc,inLanguage:'es-CL',isPartOf:{'@id':siteId},publisher:{'@id':orgId}});
   if(imageUrl)page.primaryImageOfPage={'@type':'ImageObject','@id':url+'#primaryimage',url:imageUrl,contentUrl:imageUrl};
-  if(prodNode){page.mainEntity={'@id':prodNode['@id']};prodNode.mainEntityOfPage={'@id':page['@id']};}
+  if(prodNode){
+   if(!product||prodNode.sku!==product.sku||!Number.isSafeInteger(product.precio)||product.precio<=0)throw Error('Invalid product snippet price '+file);
+   // The offer equals the visible, published catalog price. Availability is independent:
+   // the static catalog has no confirmed inventory, so never assert stock here.
+   // The live storefront replaces the price after its catalog RPC succeeds.
+   prodNode.offers={'@type':'Offer',url,priceCurrency:'CLP',price:product.precio};
+   page.mainEntity={'@id':prodNode['@id']};prodNode.mainEntityOfPage={'@id':page['@id']};
+  }
   if(file==='index.html')page.about={'@id':orgId};
   if(file==='catalogo.html')page.mainEntity={'@type':'ItemList',itemListElement:products.map((p,i)=>({'@type':'ListItem',position:i+1,url:publicBase+productFile(p)}))};
   if(!originalPage)graph.push(page);

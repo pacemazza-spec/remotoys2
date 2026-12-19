@@ -29,12 +29,9 @@ const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decod
   assert.ok((await page.title()).includes(p.sku));
   const graph=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
   const offer=graph['@graph'].find(x=>x.sku===p.sku).offers;
-  if(!expected)assert.equal(offer,undefined);
-  else {
-   assert.equal(offer.availability,'https://schema.org/'+expected);
-   assert.equal(offer.price,34567);
-   assert.equal(offer.priceCurrency,'CLP');
-  }
+  assert.equal(offer.price,34567);assert.equal(offer.priceCurrency,'CLP');assert.equal(offer['@type'],'Offer');assert.equal(offer.url,graph['@graph'].find(x=>x.sku===p.sku).url);
+  assert.equal((await page.locator('.detail-copy .price').innerText()).replace(/[^0-9]/g,''),'34567');
+  assert.equal(offer.availability,expected?'https://schema.org/'+expected:undefined);
  }
  data=rows;
  homeContent={title:'Portada administrada fixture',lead:'Texto de campaña fixture',cta:'Ver modelos',hero_sku:newP.sku,hero_photo:0,hero_banner:banner,hero_banner_alt:'Banner de portada fixture',featured_skus:[newP.sku],sections:['featured','categories']};
@@ -65,7 +62,10 @@ const server=http.createServer((req,res)=>{try{let f=path.resolve(root,'.'+decod
  await page.locator('[name=coupon]').fill('INVALID');await page.getByText('Código no válido para este pedido.',{exact:true}).waitFor();assert.equal(await page.locator('#wa-fallback').isHidden(),true);
 
  await page.goto(base+'p-'+original.find(x=>!rows.some(y=>y.sku===x.sku)).sku+'.html');await page.locator('body[data-rt-state=ready],body[data-rt-state=offline]').waitFor();await page.getByText('Producto no disponible',{exact:true}).waitFor();
+ const schemaNodes=async()=>JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent())['@graph'];
+ assert.ok(!(await schemaNodes()).some(x=>x['@type']==='Product'||x.mainEntity?.['@id']?.endsWith('#product')),'removed SKU must not expose product markup');
  data=[];await page.goto(base+'index.html');await page.locator('body[data-rt-state=ready],body[data-rt-state=offline]').waitFor();await page.getByText('Catálogo en actualización',{exact:true}).waitFor();
- offline=true;await page.goto(base+'catalogo.html');await page.locator('body[data-rt-state=ready],body[data-rt-state=offline]').waitFor();await page.getByText('No pudimos actualizar el catálogo.',{exact:false}).waitFor();assert.equal(await page.locator('#results [data-add]:enabled').count(),0);assert.equal(await page.locator('#stock-filter').isDisabled(),true);
+ offline=true;data=rows;await page.goto(base+'p-BC1043.html');await page.locator('body[data-rt-state=offline]').waitFor();assert.ok(!(await schemaNodes()).some(x=>x['@type']==='Product'||x.mainEntity?.['@id']?.endsWith('#product')),'offline SKU must not expose offer or incomplete product');assert.equal(await page.locator('.detail-copy [data-add]:enabled').count(),0);
+ await page.goto(base+'catalogo.html');await page.locator('body[data-rt-state=ready],body[data-rt-state=offline]').waitFor();await page.getByText('No pudimos actualizar el catálogo.',{exact:false}).waitFor();assert.equal(await page.locator('#results [data-add]:enabled').count(),0);assert.equal(await page.locator('#stock-filter').isDisabled(),true);
  assert.deepEqual(errors,[]);console.log('PASS: hosted catalog, current prices, new product/category, signed image, sold-out actions, stale checkout guard, removed/empty/offline catalog.');
 }catch(e){console.error(e);process.exitCode=1}finally{if(browser)await browser.close();server.close()}})();
