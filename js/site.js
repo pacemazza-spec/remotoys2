@@ -104,16 +104,19 @@ function updateProductSchema(p){
   const graph=JSON.parse(node.textContent);
   const product=graph['@graph'].find(x=>x['@type']==='Product'&&x.sku===document.body.dataset.sku);
   if(!product)return;
-  delete product.offers;
-  if(liveOK&&!p){node.remove();return}
-  if(liveOK&&p&&p.sku===product.sku){
+  if(!liveOK||!p||p.sku!==product.sku||!Number.isSafeInteger(p.precio)||p.precio<=0){
+   // An offline/stale/removed SKU must not expose a current offer or an incomplete
+   // Product node. Keep independent page and breadcrumb metadata intact.
+   graph['@graph']=graph['@graph'].filter(x=>x!==product);
+   for(const page of graph['@graph'])if(page.mainEntity?.['@id']===product['@id']&&product['@id'])delete page.mainEntity;
+  }else{
    product.name=p.nombre;
    product.description=p.descripcion;
    product.category=p.categoria;
-   if(['available','sold_out'].includes(p.disponibilidad)&&Number.isSafeInteger(p.precio)&&p.precio>0){
-    product.offers={'@type':'Offer',url:product.url,priceCurrency:'CLP',price:p.precio,
-     availability:'https://schema.org/'+(p.disponibilidad==='available'?'InStock':'OutOfStock')};
-   }
+   product.offers={'@type':'Offer',url:product.url,priceCurrency:'CLP',price:p.precio};
+   // Unknown stock does not invalidate an authoritative catalog price. Provide
+   // availability only if the live public RPC explicitly confirms its state.
+   if(['available','sold_out'].includes(p.disponibilidad))product.offers.availability='https://schema.org/'+(p.disponibilidad==='available'?'InStock':'OutOfStock');
   }
   node.textContent=JSON.stringify(graph).replace(/</g,'\\u003c');
  }catch{ /* A missing or invalid SEO snapshot must never interrupt the order flow. */ }

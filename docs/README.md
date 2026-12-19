@@ -87,3 +87,5 @@ No editar documentos históricos para fingir que un estado posterior existía an
 - [V13.1.2 — claridad de datos técnicos](V1312-METRIC-CLARITY.md)
 
 - [V13.2 — Presencia en buscadores](V132-SEARCH-PRESENCE.md)
+
+- [V13.2.1 — Fragmentos de producto](V1321-PRODUCT-SNIPPETS.md)
