@@ -28,4 +28,4 @@ V7.9.1: documentación y reconciliación de release, auditoría read-only del es
 - P1: V8.6 API comercial/MCP, V8.7 alertas/agentes, V8.8 analítica, V8.9 auditoría, registro Search Console y Bing; no prometer indexación ni aceptación de feed.
 
 ## Actualización 2026-12-27 — identificación del vendedor
-- Candidato V13.3: información al consumidor, documentos legales y enlaces antes de solicitar el pedido. Pendiente confirmar datos societarios y operativa de atención antes de publicar y cerrar aceptación legal; ver [nota de versión](V133-LEGAL-IDENTITY.md).
+- Candidato V13.3: información al consumidor, documentos legales y enlaces antes de solicitar el pedido. Confirmados domicilio tributario, correo y entregas coordinadas; la identificación del representante legal queda fuera de esta versión por decisión del titular, pendiente para cierre normativo; ver [nota de versión](V133-LEGAL-IDENTITY.md).

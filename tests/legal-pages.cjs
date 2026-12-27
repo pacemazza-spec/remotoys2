@@ -12,6 +12,8 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,decodeU
 (async()=>{let browser;try{
  for(const route of pages){const h=fs.readFileSync(path.join(root,route),'utf8');assert.ok(h.includes(company)&&h.includes(rut),route+' seller identity');assert.ok(h.includes('rel="canonical"'));assert.match(h,/noindex,nofollow/);}
  for(const route of legal){const h=fs.readFileSync(path.join(root,route),'utf8');assert.match(h,/<main id="main"/);assert.ok(h.includes('wa.me/56966573795'));assert.ok(!h.includes('js/site.js?'),route+' must work without JS/catalog');for(const target of pages)assert.ok(h.includes('href="'+target+'"'),route+' missing '+target);}
+ for(const route of ['nosotros.html','contacto.html','terminos.html','privacidad.html']){const h=fs.readFileSync(path.join(root,route),'utf8');assert.ok(h.includes('Av. Providencia 2330, D21, Providencia, Santiago, Chile'),route+' tax address');assert.ok(h.includes('mailto:inversionesbravomazzari@gmail.com'),route+' official email');}
+ assert.match(fs.readFileSync(path.join(root,'despachos.html'),'utf8'),/domicilio tributario no es una dirección de entrega o retiro/);
  const warranty=fs.readFileSync(path.join(root,'cambios-devoluciones.html'),'utf8');assert.match(warranty,/seis meses/);assert.match(warranty,/10 días desde la recepción/);assert.match(warranty,/90 días/);assert.match(warranty,/45 días/);
  if(process.argv.includes("--static-only")){console.log("PASS: legal routes, company identification, navigation and statutory warranty/retract text in built HTML.");return;}
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/';
