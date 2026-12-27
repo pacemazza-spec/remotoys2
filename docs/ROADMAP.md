@@ -26,3 +26,6 @@ V7.9.1: documentación y reconciliación de release, auditoría read-only del es
 - P0 pendiente: onboarding privado de clientes B2B, aceptación real móvil y login, datos de costos y comisiones, stock/tarifas reales, respaldo de nuevas tablas, privacidad B2B y revisión de responsable legal. Los nuevos módulos no son todavía parte de exportación/restauración completa.
 - P1: acuerdos B2B por cliente, cotizaciones/órdenes persistentes y snapshots, facturación/conciliación; matriz y rentabilidad de pedidos múltiples. Validar protección MFA de lectura de costo legado.
 - P1: V8.6 API comercial/MCP, V8.7 alertas/agentes, V8.8 analítica, V8.9 auditoría, registro Search Console y Bing; no prometer indexación ni aceptación de feed.
+
+## Actualización 2026-12-27 — identificación del vendedor
+- Candidato V13.3: información al consumidor, documentos legales y enlaces antes de solicitar el pedido. Pendiente confirmar datos societarios y operativa de atención antes de publicar y cerrar aceptación legal; ver [nota de versión](V133-LEGAL-IDENTITY.md).

@@ -1431,3 +1431,21 @@ body.rt-storefront,body.home-page{background:#f8f8f6}
 @media(min-width:1050px){.home-page .budget-strip .budget-options{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.rt-storefront article.product .product-actions .btn{font-size:.85rem;min-height:44px;padding:7px 5px}.home-page .budget-strip{padding:14px;gap:12px}.home-page .rt-gift{gap:10px;align-self:stretch}.home-page .rt-gift h2{font-size:1.3rem;letter-spacing:-.035em}.home-page .rt-gift a{font-size:.83rem;padding:5px 0}.home-page .budget-strip .budget-options{flex:1 1 100%;width:100%;max-width:none}}
 .rt-storefront .rt-gallery-source{display:block;text-align:center;font-size:.73rem;line-height:1.35;color:#64615b;margin:5px 0 0}
+
+/* Información legal: aplica a las fichas de ayuda y los documentos sin JavaScript. */
+.legal-identity{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin:20px 0 4px}
+.legal-identity>div{min-width:0;border-top:1px solid var(--hairline,#dddcd6);padding-top:12px}
+.legal-identity dt{font-size:.85rem;color:var(--muted,#666);margin-bottom:5px}
+.legal-identity dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.legal-identity a,.legal-nav a,.checkout-note a,.retail-faq p a{text-decoration:underline;text-underline-offset:3px}
+.legal-nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.legal-nav a{display:inline-flex;align-items:center;min-height:44px}
+.legal-page .legal-nav{max-width:820px;margin:0 auto 32px}
+.legal-page .legal-document{overflow-wrap:anywhere}
+.legal-page .legal-document li{margin:8px 0}
+.legal-page .legal-document .legal-source{font-size:.9rem;margin-top:26px;border-top:1px solid var(--hairline,#dddcd6);padding-top:16px}
+.guide-footer .wrap{flex-wrap:wrap;gap:12px 20px}
+.legal-page .guide-header .wrap{flex-wrap:wrap;gap:12px}
+.legal-page .guide-header nav{display:flex;flex-wrap:wrap;gap:8px 16px}
+.legal-page .guide-header nav a{min-height:44px;display:flex;align-items:center}
+@media(max-width:480px){.legal-page .guide-header .wrap{align-items:flex-start}.legal-page .guide-header nav{width:100%;justify-content:space-between}.legal-page .privacy-document{padding:20px 16px}}

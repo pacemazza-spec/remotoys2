@@ -89,3 +89,5 @@ No editar documentos históricos para fingir que un estado posterior existía an
 - [V13.2 — Presencia en buscadores](V132-SEARCH-PRESENCE.md)
 
 - [V13.2.1 — Fragmentos de producto](V1321-PRODUCT-SNIPPETS.md)
+
+- [V13.3 — Identificación del vendedor y condiciones de compra](V133-LEGAL-IDENTITY.md)

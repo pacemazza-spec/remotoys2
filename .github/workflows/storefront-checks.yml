@@ -29,6 +29,7 @@ jobs:
       - run: node tests/storefront-editorial.cjs
       - run: node tests/motion-interaction.cjs
       - run: node tests/shared-cart.cjs
+      - run: node tests/legal-pages.cjs
       - run: node tests/product-video.cjs
       - run: node tests/discovery.cjs
       - run: node tests/agent-discovery.cjs
