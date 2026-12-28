@@ -1622,3 +1622,10 @@ body[data-rt-state=pending] #filter-details> :not(summary){display:none}
 .legal-page .guide-header nav{width:100%;justify-content:space-between}
 .legal-page .privacy-document{padding:20px 16px}
 }
+.home-page .campaign-hero .catalog-photo.merch-hero{background:#fff;min-height:clamp(240px,27vw,420px);padding:clamp(20px,3.5vw,52px);clip-path:none}
+.home-page .campaign-hero .catalog-photo.merch-hero img{height:100%;width:100%;min-height:0;max-height:380px;object-fit:contain;clip-path:none}
+.home-page .campaign-hero .merch-hero .rt-model{max-width:calc(100% - 36px);text-align:right;border:1px solid #e1ddd6;overflow-wrap:anywhere}
+@media(max-width:760px){
+.home-page .campaign-hero .catalog-photo.merch-hero{aspect-ratio:1.72;min-height:0;padding:12px 18px 37px}
+.home-page .campaign-hero .merch-hero .rt-model{max-width:calc(100% - 22px);bottom:8px;text-align:right}
+}

@@ -23,10 +23,12 @@ for(const sku of ['BC1043','BC1045','BC1047']){
  assert.match(read(sku),/Fotos adicionales: Catálogo (BM|Yeshin)/);
 }
 const home=fs.readFileSync('dist/index.html','utf8'),thumbs=[...home.matchAll(/src="(assets\/productos\/thumbs\/[^"]+)"/g)].map(x=>x[1]);
-assert.match(home,/data-add="BC1043" aria-label="[^"]+" disabled/,'pending card visibly reserves add without enabling it');
+assert.match(home,/data-add="NO.C100S" aria-label="[^"]+" disabled/,'pending card visibly reserves add without enabling it');
+assert.match(home,/class="editorial-photo campaign-art catalog-photo merch-hero" href="p-G03063R.html"/);
+assert.doesNotMatch(home,/<article class="product" data-rt-key="(?:BC1043|SG116PRO|NO.16106|8054E)"/,'old out-of-stock editorial defaults must not appear as cards');
 assert.match(home,/max=25000[^>]*><span>Hasta<\/span> <strong>\$25\.000<\/strong>/);
 assert.doesNotMatch(home,/class="btn product-view"[^>]*>Ver modelo/);
-assert.equal(thumbs.length,7);for(const t of thumbs){assert.ok(fs.existsSync(path.join('dist',t)));assert.ok(fs.statSync(path.join('dist',t)).size<fs.statSync(path.join('dist',t.replace('/thumbs/','/'))).size);}
+assert.equal(thumbs.length,5);assert.match(home,/assets\/productos\/cards\/G03063R-01.webp/);assert.match(home,/assets\/productos\/cards\/V555-06.webp/);for(const t of thumbs){assert.ok(fs.existsSync(path.join('dist',t)));assert.ok(fs.statSync(path.join('dist',t)).size<fs.statSync(path.join('dist',t.replace('/thumbs/','/'))).size);}
 assert.ok(fs.statSync('dist/assets/logo-store.webp').size<fs.statSync('dist/assets/logo.png').size);
 for(const [name] of Object.entries(review.cardVariants)){const source='assets/productos/'+name,variant=review.card(source);assert.notEqual(source,variant);assert.ok(fs.statSync('dist/'+variant).size<fs.statSync('dist/'+source).size)}
 const galleryBytes=products.reduce((n,p)=>n+fs.statSync('dist/assets/productos/gallery-strips/'+p.sku+'.webp').size,0),originalBytes=products.reduce((n,p)=>n+p.imagenes.reduce((sum,img)=>sum+fs.statSync('dist/'+img).size,0),0);
@@ -36,4 +38,4 @@ assert.equal(review.tile(products[0],'https://example.invalid/test.webp'),null);
 assert.match(read('9008D'),/id="companion-title">Modelos a escala 1:24</);assert.match(read('9008D'),/class="rt-companion" href="p-BC1043.html"/);
 assert.doesNotMatch(read('S1'),/id="companion-title"/);
 console.log('PASS: curated media, '+Object.keys(review.cardVariants).length+' smaller cards, '+products.length+' exact gallery strips and matching-scale companions.');
-console.log('PASS: '+products.length+' product stories, actual reviewed photos, box contents, quantity controls, pending order safety and 7 smaller collection images.');
+console.log('PASS: '+products.length+' product stories, actual reviewed photos, box contents, quantity controls, pending order safety and 7 optimized collection images.');
