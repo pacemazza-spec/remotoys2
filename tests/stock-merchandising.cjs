@@ -9,6 +9,7 @@ const initial=html('index.html'),initialSkus=[...initial.matchAll(/<article clas
 assert.deepEqual(initialSkus,curated);
 assert.match(initial,/<a class="editorial-photo campaign-art catalog-photo merch-hero" href="p-G03063R.html"/);
 assert.match(initial,/<link rel="preload" as="image" href="assets\/productos\/G03063R-01.webp"/);
+assert.match(initial,/imagesrcset="assets\/productos\/cards\/G03063R-01.webp 440w, assets\/productos\/G03063R-01.webp 967w"/);
 for(const sku of initialSkus)assert.ok(initial.includes('data-add="'+sku+'" aria-label=')&&new RegExp('data-add="'+sku+'"[^>]* disabled').test(initial),sku+' purchase pending');
 for(const p of products){const source=html(pageFile(p.sku));assert.equal((source.match(/id="rt-related-title"/g)||[]).length,1,p.sku);assert.match(source,/También te podría gustar/);assert.match(source,/Confirmando disponibilidad de otros modelos/);assert.match(source,/<section class="section rt-related" aria-labelledby="rt-related-title"><div class="section-title"><h2[^>]*>[^<]+<\/h2><a[^>]+href="catalogo.html"/);}
 if(process.argv.includes('--static-only')){console.log('PASS: curated HTML-first home, disabled pending purchase, recommendation section on all '+products.length+' static product pages.');process.exit(0)}
@@ -30,7 +31,7 @@ const categoryRows=[...new Set(products.map(p=>p.categoria))].map((name,i)=>({na
  const verifyRelated=async(p)=>{const recs=await keys('.rt-related .product');assert.equal(await page.locator('#rt-related-title').innerText(),'También te podría gustar');assert.ok(recs.length>0&&recs.length<=4,p.sku);assert.equal(new Set(recs).size,recs.length);assert.ok(!recs.includes(p.sku)&&recs.every(available),p.sku+': '+recs.join(','));if(rows.some(x=>x.categoria===p.categoria&&x.sku!==p.sku&&available(x.sku)))assert.equal(rows.find(x=>x.sku===recs[0]).categoria,p.categoria,'category priority');assert.equal(await page.locator('.rt-related [data-add]:enabled').count(),recs.length);assert.equal(await page.locator('.rt-related .collection-all').getAttribute('href'),'catalogo.html?stock=available');};
  for(const width of [1440,1024,768,390,320]){
   await page.setViewportSize({width,height:900});await open('index.html');await verifyHome();assert.equal(await page.locator('.campaign-art').getAttribute('href'),'p-G03063R.html');await page.locator('.campaign-art img').evaluate(i=>i.decode());
-  assert.equal(await page.locator('.collection-entry[data-collection-cat="Robots RC"] img').count(),0,'sold-out-only category has no model photo but its navigation remains');
+  assert.equal(await page.locator('.collection-entry[data-collection-cat="Robots RC"] img').count(),0,'sold-out-only category has no model photo but its navigation remains');assert.equal(await page.locator('.collection-entry[data-collection-cat="Robots RC"] .collection-no-stock').innerText(),'Sin stock');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'home overflow '+width);
   for(const sku of ['BC1043','G03063R','S1','V555','LZQ12-15-10']){
    const p=products.find(x=>x.sku===sku);await open(pageFile(sku));await verifyRelated(p);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),sku+' overflow '+width);

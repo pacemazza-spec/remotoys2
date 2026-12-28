@@ -1460,3 +1460,5 @@ body.rt-storefront,body.home-page{background:#f8f8f6}
  .home-page .campaign-hero .merch-hero .rt-model{max-width:calc(100% - 22px);bottom:8px;text-align:right}
  .rt-storefront .rt-related .grid{gap:16px 10px}
 }
+
+.home-page .collection-no-stock{position:relative;z-index:1;align-self:center;justify-self:center;margin:auto;background:rgba(255,255,255,.9);color:#343434;padding:5px 9px;border-radius:16px;font-size:clamp(.65rem,1vw,.8rem);font-weight:650;text-align:center}

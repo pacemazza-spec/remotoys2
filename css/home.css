@@ -1629,3 +1629,4 @@ body[data-rt-state=pending] #filter-details> :not(summary){display:none}
 .home-page .campaign-hero .catalog-photo.merch-hero{aspect-ratio:1.72;min-height:0;padding:12px 18px 37px}
 .home-page .campaign-hero .merch-hero .rt-model{max-width:calc(100% - 22px);bottom:8px;text-align:right}
 }
+.home-page .collection-no-stock{position:relative;z-index:1;align-self:center;justify-self:center;margin:auto;background:rgba(255,255,255,.9);color:#343434;padding:5px 9px;border-radius:16px;font-size:clamp(.65rem,1vw,.8rem);font-weight:650;text-align:center}
