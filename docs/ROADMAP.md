@@ -29,3 +29,6 @@ V7.9.1: documentación y reconciliación de release, auditoría read-only del es
 
 ## Actualización 2026-12-27 — identificación del vendedor
 - Candidato V13.3: información al consumidor, documentos legales y enlaces antes de solicitar el pedido. Confirmados domicilio tributario, correo y entregas coordinadas; la identificación del representante legal queda fuera de esta versión por decisión del titular, pendiente para cierre normativo; ver [nota de versión](V133-LEGAL-IDENTITY.md).
+
+## Actualización 2026-12-27 — merchandising V13.4
+- Portada y recomendaciones filtradas por catálogo vivo; no modificar disponibilidad ni eliminar agotados. Ver [alcance y pruebas](V134-STOCK-MERCHANDISING.md).

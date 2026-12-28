@@ -6,7 +6,7 @@ const unescape=s=>String(s??'').replace(/&(amp|lt|gt|quot|#39);/g,(_m,k)=>({amp:
 const json=value=>JSON.stringify(value).replace(/</g,'\\u003c');
 const icon='assets/brand/remotoys-icon-192.png';
 const primaryByPage={
- 'index.html':'assets/productos/NO.16106-01.webp', // clean view of the real hero model
+ 'index.html':'assets/productos/G03063R-01.webp', // clean view of the reviewed hero model
  'catalogo.html':'assets/productos/QH207-1D-01.webp', // high-resolution, clean representative model
  'categoria-construccion-rc.html':'assets/productos/QH207-1D-01.webp',
  'categoria-autos-rc.html':'assets/productos/G03063R-01.webp',
